@@ -36,6 +36,7 @@ let totalQuestions = 3;
 let playerGender = 'male';
 let selectedSpec = null;
 let soloMode = false;
+let visitedLabs = new Set();
 
 const story = {
     start: {
@@ -44,7 +45,7 @@ const story = {
         text: "✨ Привет! Ты, наверное, тоже на поступление? Я — Катя, студентка 2 курса. Давай я покажу тебе академию? Ты, наверное, ещё не ориентируешься тут.",
         choices: [
             { text: "💬 С удовольствием! Мне как раз нужна помощь.", next: "spec_choice", onClick: () => { soloMode = false; } },
-            { text: "🚶 Спасибо, я пока самостоятельно разберусь.", next: "meet_no_start", onClick: () => { selectedSpec = null; soloMode = true; } }
+            { text: "🚶 Спасибо, я пока самостоятельно разберусь.", next: "meet_no_start", onClick: () => { selectedSpec = null; soloMode = true; visitedLabs.clear(); } }
         ]
     },
     meet_no_start: {
@@ -146,9 +147,9 @@ const story = {
                 : "Ой, извините! Это со мной. Она — абитуриентка, пришла посмотреть Академию перед поступлением. У нее еще нет пропуска, она только знакомится с вузом.";
         }
     },
-    guard_pass: { name: "Охранник", image: "guard.jpg", text: "А, на экскурсию! Ну проходите, только не задерживайтесь.", choices: [{ text: "👉 Пройти в академию", next: "tour_lab_choice" }] },
+    guard_pass: { name: "Охранник", image: "guard.jpg", text: "А, на экскурсию! Ну проходите, только не задерживайтесь.", choices: [{ text: "👉 Пройти в академию", next: "tour_lab_choice", onClick: () => { visitedLabs.clear(); } }] },
 
-    // --- Лаборатории -> Столовая -> Тест ---
+    // --- Лаборатории (в любом порядке, обе обязательны) -> Столовая -> Тест ---
     tour_lab_choice: {
         name: "Навигация",
         image: "corridor.jpg",
@@ -166,24 +167,32 @@ const story = {
         name: "Лаборатория",
         image: "lab_bio.jpg",
         text: "",
-        choices: [{ text: "👉 Посмотреть вторую лабораторию", next: "tour_lab2" }],
+        choices: [{ text: "👉 Дальше", next: "after_lab_route" }],
         onEnter: () => {
+            visitedLabs.add('lab1');
             story.tour_lab1.name = soloMode ? "Заметки" : "Катя";
             story.tour_lab1.text = soloMode
                 ? "Многофункциональная лаборатория SMART-технологий и 3D моделирования: 3D-принтеры, датчики, микроконтроллеры и система «Умный дом»."
                 : "Смотри, это многофункциональная лаборатория SMART-технологий и 3D моделирования. Здесь всё современно: 3D-принтеры, датчики, микроконтроллеры и система «Умный дом»!";
+            story.tour_lab1.choices[0].text = visitedLabs.size < 2
+                ? "👉 Посмотреть вторую лабораторию"
+                : "🍲 Заглянуть в студенческую столовую";
         }
     },
     tour_lab2: {
         name: "Лаборатория",
         image: "lab_3d.jpg",
         text: "",
-        choices: [{ text: "🍲 Заглянуть в студенческую столовую", next: "canteen" }],
+        choices: [{ text: "👉 Дальше", next: "after_lab_route" }],
         onEnter: () => {
+            visitedLabs.add('lab2');
             story.tour_lab2.name = soloMode ? "Заметки" : "Катя";
             story.tour_lab2.text = soloMode
                 ? "Учебная лаборатория биометрической идентификации и видеоаналитики: камеры распознают лица и оценивают потоки людей."
                 : "А это — учебная лаборатория биометрической идентификации и видеоаналитики. На стенах умные камеры, которые распознают лица и анализируют толпу!";
+            story.tour_lab2.choices[0].text = visitedLabs.size < 2
+                ? "👉 Посмотреть вторую лабораторию"
+                : "🍲 Заглянуть в студенческую столовую";
         }
     },
     canteen: {
@@ -276,7 +285,7 @@ const story = {
         name: "Итог",
         image: "academy.jpg",
         text: "",
-        choices: [{ text: "🔄 Начать заново", next: "start", onClick: () => { correctCount = 0; selectedSpec = null; soloMode = false; } }],
+        choices: [{ text: "🔄 Начать заново", next: "start", onClick: () => { correctCount = 0; selectedSpec = null; soloMode = false; visitedLabs.clear(); } }],
         onEnter: () => {
             story.quiz_finish.name = soloMode ? "Итог маршрута" : "Катя";
             story.quiz_finish.image = soloMode ? "academy.jpg" : "katya.jpg";
@@ -296,10 +305,16 @@ function startQuest(gender) {
     correctCount = 0;
     selectedSpec = null;
     soloMode = false;
+    visitedLabs.clear();
     renderNode('start');
 }
 
 function renderNode(key) {
+    if (key === 'after_lab_route') {
+        if (!visitedLabs.has('lab1')) key = 'tour_lab1';
+        else if (!visitedLabs.has('lab2')) key = 'tour_lab2';
+        else key = 'canteen';
+    }
     if (key === 'after_canteen_route') {
         key = soloMode ? 'quiz_pick_spec' : 'corridor_to_class';
     }
