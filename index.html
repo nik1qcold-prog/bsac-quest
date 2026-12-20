@@ -35,6 +35,7 @@ let correctCount = 0;
 let totalQuestions = 3;
 let playerGender = 'male';
 let selectedSpec = null;
+let soloMode = false;
 
 const story = {
     start: {
@@ -42,8 +43,17 @@ const story = {
         image: "katya.jpg",
         text: "✨ Привет! Ты, наверное, тоже на поступление? Я — Катя, студентка 2 курса. Давай я покажу тебе академию? Ты, наверное, ещё не ориентируешься тут.",
         choices: [
-            { text: "💬 С удовольствием! Мне как раз нужна помощь.", next: "spec_choice" },
-            { text: "🚶 Спасибо, я пока самостоятельно разберусь.", next: "meet_no_start", onClick: () => { selectedSpec = null; } }
+            { text: "💬 С удовольствием! Мне как раз нужна помощь.", next: "spec_choice", onClick: () => { soloMode = false; } },
+            { text: "🚶 Спасибо, я пока самостоятельно разберусь.", next: "meet_no_start", onClick: () => { selectedSpec = null; soloMode = true; } }
+        ]
+    },
+    meet_no_start: {
+        name: "Самостоятельная прогулка",
+        image: "academy.jpg",
+        text: "Ну хорошо-хорошо, гордая самостоятельность — это тоже неплохо. Если передумаешь, заглядывай на экскурсию!",
+        choices: [
+            { text: "💬 Вернуться к Кате", next: "start", onClick: () => { soloMode = false; } },
+            { text: "🚶 Пройти в лаборатории", next: "tour_lab_choice" }
         ]
     },
     spec_choice: {
@@ -118,7 +128,13 @@ const story = {
     auto_exams: { name: "Катя (Студентка 2 курса)", image: "katya.jpg", text: "Для поступления нужно сдавать три предмета: русский/белорусский язык, математику и физику.", choices: [{ text: "◀️ Вернуться к выбору вопросов", next: "auto_hub" }, { text: "🚶 Давай просто прогуляемся по Академии!", next: "guard_check" }] },
     auto_job: { name: "Катя (Студентка 2 курса)", image: "katya.jpg", text: "Ты сможешь работать в компаниях связи («Белтелеком», А1, МТС), на заводах (МАЗ, МТЗ, «Интеграл»), в энергетике («Минскэнерго») или в промышленном IT.", choices: [{ text: "◀️ Вернуться к выбору вопросов", next: "auto_hub" }, { text: "🚶 Давай просто прогуляемся по Академии!", next: "guard_check" }] },
 
-    guard_check: { name: "Охранник", image: "guard.jpg", text: "<b>Стойте! Вы кто такие? Кто идет? Предъявите пропуск!</b>", choices: [{ text: "Послушать, что ответит Катя", next: "guard_katya_reply" }] },
+    // --- Охранник (только в ветке с Катей) ---
+    guard_check: {
+        name: "Охранник",
+        image: "guard.jpg",
+        text: "<b>Стойте! Вы кто такие? Кто идет? Предъявите пропуск!</b>",
+        choices: [{ text: "Послушать, что ответит Катя", next: "guard_katya_reply" }]
+    },
     guard_katya_reply: {
         name: "Катя",
         image: "corridor.jpg",
@@ -131,12 +147,73 @@ const story = {
         }
     },
     guard_pass: { name: "Охранник", image: "guard.jpg", text: "А, на экскурсию! Ну проходите, только не задерживайтесь.", choices: [{ text: "👉 Пройти в академию", next: "tour_lab_choice" }] },
-    tour_lab_choice: { name: "Катя", image: "corridor.jpg", text: "Куда пойдем сначала?", choices: [{ text: "🧪 Лаборатория SMART-технологий и 3D моделирования", next: "tour_lab1" }, { text: "🔐 Лаборатория биометрической идентификации", next: "tour_lab2" }] },
-    tour_lab1: { name: "Катя", image: "lab_bio.jpg", text: "Смотри, это многофункциональная лаборатория SMART-технологий и 3D моделирования. Здесь всё современно: 3D-принтеры, датчики, микроконтроллеры и система «Умный дом»!", choices: [{ text: "👉 Посмотреть вторую лабораторию", next: "tour_lab2" }] },
-    tour_lab2: { name: "Катя", image: "lab_3d.jpg", text: "А это — учебная лаборатория биометрической идентификации и видеоаналитики. На стенах умные камеры, которые распознают лица и анализируют толпу!", choices: [{ text: "🍲 Заглянуть в студенческую столовую", next: "canteen" }] },
-    canteen: { name: "Катя", image: "canteen.jpg", text: "После экскурсии нужно подкрепиться! Это наша столовая. Здесь всегда свежая выпечка и обеды. Цены студенческие, порции большие. Что будешь?", choices: [{ text: "🥐 Взять свежую булочку и чай", next: "corridor_to_class" }, { text: "🍲 Взять полноценный обед", next: "corridor_to_class" }, { text: "🚶 Просто осмотреться и пойти дальше", next: "corridor_to_class" }] },
-    corridor_to_class: { name: "Катя", image: "corridor.jpg", text: "Ой, как быстро пролетело время! Уже начинается моя первая пара. Пойдем скорее к аудитории 432.", choices: [{ text: "🚪 Подойти к двери аудитории", next: "class_door_scene" }] },
-    class_door_scene: { name: "Катя", image: "class_door.jpg", text: "Вот наша аудитория. Заходи со мной, я покажу, как проходят занятия!", choices: [{ text: "🚪 Зайти в аудиторию", next: "class_room_intro" }] },
+
+    // --- Лаборатории -> Столовая -> Тест ---
+    tour_lab_choice: {
+        name: "Навигация",
+        image: "corridor.jpg",
+        text: "",
+        choices: [
+            { text: "🧪 Лаборатория SMART-технологий и 3D моделирования", next: "tour_lab1" },
+            { text: "🔐 Лаборатория биометрической идентификации", next: "tour_lab2" }
+        ],
+        onEnter: () => {
+            story.tour_lab_choice.name = soloMode ? "Самостоятельный маршрут" : "Катя";
+            story.tour_lab_choice.text = soloMode ? "Куда заглянуть сначала?" : "Куда пойдем сначала?";
+        }
+    },
+    tour_lab1: {
+        name: "Лаборатория",
+        image: "lab_bio.jpg",
+        text: "",
+        choices: [{ text: "👉 Посмотреть вторую лабораторию", next: "tour_lab2" }],
+        onEnter: () => {
+            story.tour_lab1.name = soloMode ? "Заметки" : "Катя";
+            story.tour_lab1.text = soloMode
+                ? "Многофункциональная лаборатория SMART-технологий и 3D моделирования: 3D-принтеры, датчики, микроконтроллеры и система «Умный дом»."
+                : "Смотри, это многофункциональная лаборатория SMART-технологий и 3D моделирования. Здесь всё современно: 3D-принтеры, датчики, микроконтроллеры и система «Умный дом»!";
+        }
+    },
+    tour_lab2: {
+        name: "Лаборатория",
+        image: "lab_3d.jpg",
+        text: "",
+        choices: [{ text: "🍲 Заглянуть в студенческую столовую", next: "canteen" }],
+        onEnter: () => {
+            story.tour_lab2.name = soloMode ? "Заметки" : "Катя";
+            story.tour_lab2.text = soloMode
+                ? "Учебная лаборатория биометрической идентификации и видеоаналитики: камеры распознают лица и оценивают потоки людей."
+                : "А это — учебная лаборатория биометрической идентификации и видеоаналитики. На стенах умные камеры, которые распознают лица и анализируют толпу!";
+        }
+    },
+    canteen: {
+        name: "Столовая",
+        image: "canteen.jpg",
+        text: "",
+        choices: [
+            { text: "🥐 Взять свежую булочку и чай", next: "after_canteen_route" },
+            { text: "🍲 Взять полноценный обед", next: "after_canteen_route" },
+            { text: "🚶 Просто осмотреться и пойти дальше", next: "after_canteen_route" }
+        ],
+        onEnter: () => {
+            story.canteen.name = soloMode ? "Столовая БГАС" : "Катя";
+            story.canteen.text = soloMode
+                ? "Студенческая столовая: свежая выпечка, обеды, большие порции. Что возьмёшь?"
+                : "После экскурсии нужно подкрепиться! Это наша столовая. Здесь всегда свежая выпечка и обеды. Цены студенческие, порции большие. Что будешь?";
+        }
+    },
+    corridor_to_class: {
+        name: "Катя",
+        image: "corridor.jpg",
+        text: "Ой, как быстро пролетело время! Уже начинается моя первая пара. Пойдем скорее к аудитории 432.",
+        choices: [{ text: "🚪 Подойти к двери аудитории", next: "class_door_scene" }]
+    },
+    class_door_scene: {
+        name: "Катя",
+        image: "class_door.jpg",
+        text: "Вот наша аудитория. Заходи со мной, я покажу, как проходят занятия!",
+        choices: [{ text: "🚪 Зайти в аудиторию", next: "class_room_intro" }]
+    },
     class_room_intro: {
         name: "Преподаватель / Система",
         image: "class_room.jpg",
@@ -146,7 +223,7 @@ const story = {
     quiz_pick_spec: {
         name: "Практикум: Выбор теста",
         image: "class_room.jpg",
-        text: "Ты шёл по академии самостоятельно — выбери, тест по какой специальности хочешь пройти:",
+        text: "Выбери, тест по какой специальности хочешь пройти:",
         choices: [
             { text: "📈 Цифровой маркетинг", next: "mkt_q1", onClick: () => { selectedSpec = 'mkt'; correctCount = 0; } },
             { text: "💻 Прикладная информатика", next: "ai_q1", onClick: () => { selectedSpec = 'ai'; correctCount = 0; } },
@@ -196,22 +273,21 @@ const story = {
     auto_q3_wrong: { name: "Результат", image: "class_room.jpg", text: "❌ Неправильно. Правильный ответ: Б.", choices: [{ text: "📊 Посмотреть итоги теста", next: "quiz_finish" }] },
 
     quiz_finish: {
-        name: "Катя",
-        image: "katya.jpg",
+        name: "Итог",
+        image: "academy.jpg",
         text: "",
-        choices: [{ text: "🔄 Начать заново", next: "start", onClick: () => { correctCount = 0; selectedSpec = null; } }],
+        choices: [{ text: "🔄 Начать заново", next: "start", onClick: () => { correctCount = 0; selectedSpec = null; soloMode = false; } }],
         onEnter: () => {
+            story.quiz_finish.name = soloMode ? "Итог маршрута" : "Катя";
+            story.quiz_finish.image = soloMode ? "academy.jpg" : "katya.jpg";
+            const intro = soloMode
+                ? "✨ Самостоятельный маршрут по БГАС завершён!"
+                : "✨ Вот и подошел к концу наш ознакомительный день в БГАС!";
             document.getElementById('dialogue-text').innerHTML =
-                `✨ Вот и подошел к концу наш ознакомительный день в БГАС!<br><br>` +
+                `${intro}<br><br>` +
                 `📊 <b>Результаты теста:</b> правильных ответов: <b>${correctCount} из ${totalQuestions}</b>.<br><br>` +
                 `Надеюсь, тебе понравилось у нас. Ждем тебя в числе студентов!`;
         }
-    },
-    meet_no_start: {
-        name: "Самостоятельная прогулка",
-        image: "academy.jpg",
-        text: "Ну хорошо-хорошо, гордая самостоятельность — это тоже неплохо. Если передумаешь, заглядывай на экскурсию!",
-        choices: [{ text: "💬 Вернуться к Кате", next: "start" }, { text: "🚶 Пойти к проходной", next: "guard_check" }]
     }
 };
 
@@ -219,10 +295,14 @@ function startQuest(gender) {
     playerGender = gender;
     correctCount = 0;
     selectedSpec = null;
+    soloMode = false;
     renderNode('start');
 }
 
 function renderNode(key) {
+    if (key === 'after_canteen_route') {
+        key = soloMode ? 'quiz_pick_spec' : 'corridor_to_class';
+    }
     if (key === 'quiz_route') {
         key = selectedSpec ? `${selectedSpec}_q1` : 'quiz_pick_spec';
     }
@@ -262,4 +342,3 @@ document.getElementById('btn-female').addEventListener('click', () => startQuest
 </script>
 </body>
 </html>
-```[cite: 9]
