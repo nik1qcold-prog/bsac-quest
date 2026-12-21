@@ -41,49 +41,32 @@
     if (tg) { tg.ready(); tg.expand(); }
 
     let mode = "solo";
-    let points = { infocom: 0, cyber: 0, design: 0 };
+    let score = 0;
 
     const QUIZ = [
       {
-        q: "Вопрос 1. Что тебе ближе на парах и в проектах?",
+        q: "Вопрос 1. На каком этаже находится столовая БГАС?",
         options: [
-          { text: "Сети, связь, сервера и телеком", spec: "infocom" },
-          { text: "Защита данных, биометрия и безопасность", spec: "cyber" },
-          { text: "3D-моделирование, интерфейсы и медиа", spec: "design" }
+          { text: "На 1 этаже", ok: false },
+          { text: "На 3 этаже (работает до 15:00)", ok: true },
+          { text: "В подвале", ok: false }
         ]
       },
       {
-        q: "Вопрос 2. Какая локация в БГАС зацепила сильнее?",
+        q: "Вопрос 2. Что нужно для прохода в академию без вопросов охраны?",
         options: [
-          { text: "Учебные аудитории и инфраструктура связи", spec: "infocom" },
-          { text: "Лаборатория биометрических технологий", spec: "cyber" },
-          { text: "3D-лаборатория", spec: "design" }
+          { text: "Пропуск или документы", ok: true },
+          { text: "Просто зайти мимо турникета", ok: false }
         ]
       },
       {
-        q: "Вопрос 3. Какой формат задач хочется прокачивать?",
+        q: "Вопрос 3. Какая лаборатория есть в БГАС?",
         options: [
-          { text: "Надёжную передачу данных и работу систем", spec: "infocom" },
-          { text: "Анализ рисков и криптографию", spec: "cyber" },
-          { text: "Прототипы, визуал и продукт", spec: "design" }
+          { text: "Биометрических технологий", ok: true },
+          { text: "Космических ракет", ok: false }
         ]
       }
     ];
-
-    const SPECS = {
-      infocom: {
-        title: "Инфокоммуникационные технологии / Сети связи",
-        desc: "Тебе подойдут направления, связанные с телекоммуникациями, сетевой инфраструктурой и передачей данных."
-      },
-      cyber: {
-        title: "Информационная безопасность / Биометрия",
-        desc: "Твой профиль — защита информации, системы идентификации и устойчивость цифровых сервисов."
-      },
-      design: {
-        title: "Цифровой дизайн / Проектирование и 3D",
-        desc: "Тебе ближе визуальные решения, прототипирование, 3D-печать и пользовательские интерфейсы."
-      }
-    };
 
     const SCENES = {
       start: {
@@ -95,7 +78,7 @@
         choices: [
           { text: "1. Экскурсия с Екатериной", mode: "katya", next: "katya_intro" },
           { text: "2. Самостоятельная прогулка", mode: "solo", next: "guard_hall" },
-          { text: "3. Сразу тест на специальность", next: "quiz_start" }
+          { text: "3. Пройти тест", next: "quiz_start" }
         ]
       },
       katya_intro: {
@@ -103,9 +86,9 @@
         bg: "corridor.jpg",
         char: "katya.jpg",
         blurBg: true,
-        text: "Привет! Я Катя. Сначала зайдём в холл к охраннику, потом пройдём лаборатории и столовую, а в конце подберём тебе специальность.",
+        text: "Привет! Я Катя. Сначала пройдём в холл к охраннику, потом посмотрим лаборатории и столовую, а в конце — тест.",
         choices: [
-          { text: "Идти в холл к охраннику", next: "guard_hall" }
+          { text: "Идти к охраннику в холле", next: "guard_hall" }
         ]
       },
       guard_hall: {
@@ -144,9 +127,9 @@
         bg: "canteen.jpg",
         char: null,
         blurBg: false,
-        text: "Столовая на 3 этаже, работает до 15:00. Экскурсия завершена — время выбрать специальность!",
+        text: "Столовая на 3 этаже, работает до 15:00. Переходим к тесту!",
         choices: [
-          { text: "Пройти тест на специальность →", next: "quiz_start" }
+          { text: "Пройти тест →", next: "quiz_start" }
         ]
       },
       end_pass: {
@@ -199,20 +182,17 @@
     }
 
     function startQuiz() {
-      points = { infocom: 0, cyber: 0, design: 0 };
+      score = 0;
       renderQuestion(0);
     }
 
     function renderQuestion(idx) {
       if (idx >= QUIZ.length) {
-        const topKey = Object.entries(points).sort((a, b) => b[1] - a[1])[0][0];
-        const spec = SPECS[topKey];
-
-        document.getElementById("badge").textContent = (mode === "katya" ? "С Катей • " : "") + "Твоя специальность";
+        document.getElementById("badge").textContent = (mode === "katya" ? "С Катей • " : "") + "Результат теста";
         document.getElementById("char-img").style.display = "none";
         document.getElementById("bg-img").src = "corridor.jpg";
         document.getElementById("bg-img").className = "scene-bg blur";
-        document.getElementById("text").textContent = `Рекомендуем: ${spec.title}\n\n${spec.desc}`;
+        document.getElementById("text").textContent = `Тест завершён! Правильных ответов: ${score} из ${QUIZ.length}.`;
 
         const choices = document.getElementById("choices");
         choices.innerHTML = "";
@@ -246,7 +226,7 @@
         btn.className = "btn";
         btn.textContent = opt.text;
         btn.onclick = () => {
-          points[opt.spec] += 1;
+          if (opt.ok) score += 1;
           renderQuestion(idx + 1);
         };
         choices.appendChild(btn);
