@@ -243,4 +243,17 @@
 
       item.options.forEach((opt) => {
         const btn = document.createElement("button");
-        btn.className = "btn
+        btn.className = "btn";
+        btn.textContent = opt.text;
+        btn.onclick = () => {
+          points[opt.spec] += 1;
+          renderQuestion(idx + 1);
+        };
+        choices.appendChild(btn);
+      });
+    }
+
+    renderScene("start");
+  </script>
+</body>
+</html>
