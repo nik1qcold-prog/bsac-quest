@@ -40,7 +40,12 @@
     const tg = window.Telegram && window.Telegram.WebApp;
     if (tg) { tg.ready(); tg.expand(); }
 
+    // "solo" — самостоятельная прогулка, "katya" — экскурсия с Екатериной
+    let mode = "solo";
     let score = 0;
+
+    // Единый последовательный маршрут для обоих режимов
+    const ROUTE = ["lab_bio", "lab_3d", "canteen", "classroom"];
 
     const QUIZ = [
       {
@@ -75,9 +80,9 @@
         blurBg: false,
         text: "Вы в холле БГАС. Выбирай маршрут:",
         choices: [
-          { text: "1. Экскурсия с Екатериной", next: "katya_hall" },
-          { text: "2. Самостоятельная прогулка", next: "guard_hall" },
-          { text: "3. Пройти тест", next: "quiz_start" }
+          { text: "1. Экскурсия с Екатериной", mode: "katya", next: "katya_hall" },
+          { text: "2. Самостоятельная прогулка", mode: "solo", next: "guard_hall" },
+          { text: "3. Сразу пройти тест", next: "quiz_start" }
         ]
       },
       katya_hall: {
@@ -85,10 +90,10 @@
         bg: "corridor.jpg",
         char: "katya.jpg",
         blurBg: true,
-        text: "Привет! Я Катя. Проведём тебя по БГАС — сначала зайдём в холл к охране или сразу по локациям?",
+        text: "Привет! Я Катя. Проведём тебя по БГАС — сначала зайдём в холл к охране, а потом пройдём по всем локациям и тесту.",
         choices: [
           { text: "Подойти к охраннику в холле", next: "guard_hall" },
-          { text: "Сразу к локациям", next: "walk_menu" }
+          { text: "Сразу начать маршрут", next: "lab_bio" }
         ]
       },
       guard_hall: {
@@ -99,55 +104,52 @@
         text: "Забыли? Так не пойдёт. Без документов я вас пустить не могу.\n\nОхранник строго смотрит на вас. Что будете делать?",
         choices: [
           { text: "1. Хорошо, я схожу за пропуском (Завершить игру)", next: "end_pass" },
-          { text: "2. Подождите, я поступать к вам хочу! Можете пропустить?", next: "walk_menu" }
+          { text: "2. Подождите, я поступать к вам хочу! Можете пропустить?", next: "locations_hub" }
         ]
       },
-      walk_menu: {
-        badge: "Самостоятельная прогулка",
+      locations_hub: {
+        badge: "Холл академии",
         bg: "corridor.jpg",
         char: null,
         blurBg: false,
-        text: "Куда пойдём дальше?",
+        text: "Охранник пропускает вас внутрь. Куда заглянете сначала? Дальше пойдём по очереди до теста.",
         choices: [
-          { text: "Лаборатория биометрических технологий", next: "lab_bio" },
-          { text: "3D-лаборатория", next: "lab_3d" },
-          { text: "Столовая (3 этаж, до 15:00)", next: "canteen" },
-          { text: "Аудитория", next: "classroom" },
-          { text: "Пройти тест", next: "quiz_start" },
-          { text: "В начало", next: "start" }
+          { text: "1. Лаборатория биометрических технологий", next: "lab_bio" },
+          { text: "2. 3D-лаборатория", next: "lab_3d" },
+          { text: "3. Столовая (3 этаж, до 15:00)", next: "canteen" }
         ]
       },
       lab_bio: {
-        badge: "Биометрическая лаборатория",
+        badge: "1/4 • Биометрическая лаборатория",
         bg: "lab_bio.jpg",
         char: null,
         blurBg: false,
-        text: "Лаборатория биометрических технологий.",
-        choices: [{ text: "Назад к прогулке", next: "walk_menu" }]
+        text: "Лаборатория биометрических технологий. Здесь изучают системы идентификации и защиты данных.",
+        choices: [{ text: "Далее → 3D-лаборатория", next: "lab_3d" }]
       },
       lab_3d: {
-        badge: "3D-лаборатория",
+        badge: "2/4 • 3D-лаборатория",
         bg: "lab_3d.jpg",
         char: null,
         blurBg: false,
-        text: "3D-лаборатория.",
-        choices: [{ text: "Назад к прогулке", next: "walk_menu" }]
+        text: "3D-лаборатория. Здесь моделируют и печатают прототипы устройств.",
+        choices: [{ text: "Далее → Столовая", next: "canteen" }]
       },
       canteen: {
-        badge: "Столовая",
+        badge: "3/4 • Столовая",
         bg: "canteen.jpg",
         char: null,
         blurBg: false,
         text: "Столовая на 3 этаже, работает до 15:00.",
-        choices: [{ text: "Назад к прогулке", next: "walk_menu" }]
+        choices: [{ text: "Далее → Аудитория", next: "classroom" }]
       },
       classroom: {
-        badge: "Аудитория",
+        badge: "4/4 • Аудитория",
         bg: "class_room.jpg",
         char: null,
         blurBg: false,
-        text: "Учебная аудитория БГАС.",
-        choices: [{ text: "Назад к прогулке", next: "walk_menu" }]
+        text: "Учебная аудитория БГАС. Маршрут пройден — пора закрепить всё в тесте!",
+        choices: [{ text: "Перейти к тесту →", next: "quiz_start" }]
       },
       end_pass: {
         badge: "Финал",
@@ -162,25 +164,40 @@
     function renderScene(id) {
       const s = SCENES[id];
       if (!s) return;
+
       document.getElementById("bg-img").src = s.bg;
       document.getElementById("bg-img").className = s.blurBg ? "scene-bg blur" : "scene-bg";
 
       const charImg = document.getElementById("char-img");
-      if (s.char) { charImg.src = s.char; charImg.style.display = "block"; }
-      else { charImg.style.display = "none"; }
+      const showKatya = mode === "katya" && (id === "katya_hall" || id === "locations_hub" || ROUTE.includes(id));
+      if (s.char) {
+        charImg.src = s.char;
+        charImg.style.display = "block";
+      } else if (showKatya && id === "locations_hub") {
+        charImg.src = "katya.jpg";
+        charImg.style.display = "block";
+      } else {
+        charImg.style.display = "none";
+      }
 
       const badge = document.getElementById("badge");
-      badge.textContent = s.badge || "";
+      const prefix = mode === "katya" ? "С Катей • " : "";
+      badge.textContent = s.badge ? prefix + s.badge : "";
       badge.style.display = s.badge ? "block" : "none";
 
       document.getElementById("text").textContent = s.text;
       const choices = document.getElementById("choices");
       choices.innerHTML = "";
+
       s.choices.forEach((c) => {
         const btn = document.createElement("button");
         btn.className = "btn";
         btn.textContent = c.text;
-        btn.onclick = () => (c.next === "quiz_start" ? startQuiz() : renderScene(c.next));
+        btn.onclick = () => {
+          if (c.mode) mode = c.mode;
+          if (c.next === "quiz_start") startQuiz();
+          else renderScene(c.next);
+        };
         choices.appendChild(btn);
       });
     }
@@ -189,7 +206,7 @@
 
     function renderQuestion(idx) {
       if (idx >= QUIZ.length) {
-        document.getElementById("badge").textContent = "Результат теста";
+        document.getElementById("badge").textContent = (mode === "katya" ? "С Катей • " : "") + "Результат теста";
         document.getElementById("char-img").style.display = "none";
         document.getElementById("bg-img").src = "corridor.jpg";
         document.getElementById("text").textContent = `Тест завершён! Правильных ответов: ${score} из ${QUIZ.length}.`;
@@ -207,7 +224,7 @@
         return;
       }
       const item = QUIZ[idx];
-      document.getElementById("badge").textContent = `Тест ${idx + 1}/${QUIZ.length}`;
+      document.getElementById("badge").textContent = (mode === "katya" ? "С Катей • " : "") + `Тест ${idx + 1}/${QUIZ.length}`;
       document.getElementById("char-img").style.display = "none";
       document.getElementById("bg-img").src = "class_room.jpg";
       document.getElementById("text").textContent = item.q;
