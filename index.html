@@ -4,269 +4,356 @@
 <meta charset="UTF-8">
 <meta name="viewport" content="width=device-width, initial-scale=1.0">
 <title>Один день в БГАС | Веб-квест</title>
-<script src="https://telegram.org/js/telegram-web-app.js"></script>
 <style>
-  * { box-sizing: border-box; margin: 0; padding: 0; font-family: -apple-system, BlinkMacSystemFont, "Segoe UI", Roboto, Helvetica, Arial, sans-serif; }
-  body { background: #121212; color: #fff; min-height: 100vh; display: flex; justify-content: center; align-items: flex-start; padding: 12px; }
-  .app { width: 100%; max-width: 440px; background: #1e1e24; border-radius: 18px; overflow: hidden; box-shadow: 0 10px 30px rgba(0,0,0,0.5); }
-  .header { background: #2b2b36; padding: 12px 16px; text-align: center; font-size: 13px; font-weight: 600; color: #d4d4dc; border-bottom: 1px solid rgba(255,255,255,0.08); }
-  .scene-view { position: relative; width: 100%; height: 290px; background: #000; overflow: hidden; display: flex; justify-content: center; align-items: flex-end; }
-  .scene-bg { position: absolute; inset: 0; width: 100%; height: 100%; object-fit: cover; z-index: 1; }
-  .scene-bg.blur { filter: blur(2px) brightness(0.8); transform: scale(1.03); }
-  .character { position: relative; z-index: 2; max-height: 92%; max-width: 85%; object-fit: contain; filter: drop-shadow(0 8px 18px rgba(0,0,0,0.65)); }
-  .badge { position: absolute; top: 12px; left: 12px; z-index: 3; background: rgba(0,0,0,0.65); color: #fff; padding: 5px 12px; border-radius: 20px; font-size: 12px; font-weight: 600; backdrop-filter: blur(4px); }
-  .content { padding: 16px; }
-  .text { font-size: 14px; line-height: 1.5; color: #e8e8ee; margin-bottom: 14px; white-space: pre-line; }
-  .choices { display: flex; flex-direction: column; gap: 10px; }
-  .btn { width: 100%; padding: 13px 14px; border: none; border-radius: 12px; background: #e5b84b; color: #16161a; font-size: 14px; font-weight: 600; text-align: left; cursor: pointer; }
-  .btn.secondary { background: #323240; color: #fff; }
+* { box-sizing: border-box; margin: 0; padding: 0; font-family: 'Segoe UI', Tahoma, sans-serif; }
+body { background: linear-gradient(135deg, #2b1d1a 0%, #1a1412 100%); color: #f3e8df; height: 100vh; display: flex; justify-content: center; align-items: center; overflow: hidden; }
+.game-container { width: 100%; max-width: 600px; height: 95vh; max-height: 850px; background: #231916; border-radius: 24px; box-shadow: 0 15px 35px rgba(0,0,0,0.5); display: flex; flex-direction: column; overflow: hidden; border: 1px solid rgba(212, 163, 115, 0.3); }
+.screen-header { background: #2b1d1a; padding: 12px; text-align: center; font-size: 13px; font-weight: 600; color: #d4a373; border-bottom: 1px solid rgba(212, 163, 115, 0.15); }
+.visual-area { flex: 2; background-size: cover; background-position: center; position: relative; display: flex; align-items: flex-end; justify-content: center; padding: 15px; transition: background-image 0.4s ease; min-height: 260px; background-image: url('academy.jpg'); }
+.character-box { position: absolute; top: 15px; left: 15px; background: rgba(35, 25, 22, 0.85); backdrop-filter: blur(8px); padding: 6px 14px; border-radius: 12px; border-left: 3px solid #d4a373; font-size: 13px; font-weight: 600; color: #faedcd; }
+.dialogue-panel { flex: 1.2; background: #2b1d1a; padding: 18px 22px; border-top: 1px solid rgba(212, 163, 115, 0.2); display: flex; flex-direction: column; justify-content: space-between; overflow-y: auto; }
+.dialogue-text { font-size: 14px; line-height: 1.45; color: #fefae0; margin-bottom: 10px; }
+.choices-container { display: flex; flex-direction: column; gap: 8px; }
+.choice-btn { background: #dda15e; color: #2b1d1a; border: none; padding: 10px 14px; border-radius: 12px; font-size: 13px; font-weight: 600; cursor: pointer; transition: 0.2s; text-align: left; }
+.choice-btn:hover { background: #bc6c25; color: #fff; }
 </style>
 </head>
 <body>
-<div class="app">
-  <div class="header">УО «Белорусская государственная академия связи» • БГАС</div>
-  <div class="scene-view">
-    <img id="bg-img" class="scene-bg" src="academy.jpg" alt="Фон">
-    <img id="char-img" class="character" src="" alt="" style="display:none;">
-    <div class="badge" id="badge" style="display:none;"></div>
-  </div>
-  <div class="content">
-    <div class="text" id="text"></div>
-    <div class="choices" id="choices"></div>
-  </div>
+<div class="game-container">
+    <div class="screen-header">УО «Белорусская государственная академия связи» • БГАС</div>
+    <div class="visual-area" id="visual-area"><div class="character-box" id="char-name">БГАС</div></div>
+    <div class="dialogue-panel">
+        <div class="dialogue-text" id="dialogue-text">👋 Добро пожаловать в веб-квест по УО «Белорусская государственная академия связи»! Перед началом выберите, за кого вы будете играть:</div>
+        <div class="choices-container" id="choices-container">
+            <button class="choice-btn" id="btn-male" type="button">👨‍🎓 Играть за парня (абитуриент)</button>
+            <button class="choice-btn" id="btn-female" type="button">👩‍🎓 Играть за девушку (абитуриентка)</button>
+        </div>
+    </div>
 </div>
-
 <script>
-  const tg = window.Telegram && window.Telegram.WebApp;
-  if (tg) { tg.ready(); tg.expand(); }
+let correctCount = 0;
+let totalQuestions = 3;
+let playerGender = 'male';
+let selectedSpec = null;
+let soloMode = false;
+let visitedLabs = new Set();
 
-  let mode = "solo";
-  let points = { marketing: 0, telecom: 0, cyber: 0, it: 0 };
-
-  const QUIZ = [
-    {
-      q: "Вопрос 1. Кем ты видишь себя в будущем после выпуска?",
-      options: [
-        { text: "Маркетологом / специалистом по продвижению и бренду", spec: "marketing" },
-        { text: "Инженером связи / сетевым архитектором", spec: "telecom" },
-        { text: "Специалистом по кибербезопасности / защите данных", spec: "cyber" },
-        { text: "Разработчиком ПО / инженером цифровых продуктов", spec: "it" }
-      ]
-    },
-    {
-      q: "Вопрос 2. Какие предметы ближе и легче сдавать?",
-      options: [
-        { text: "Язык, математика, иностранный язык / обществоведение", spec: "marketing" },
-        { text: "Язык, физика, математика", spec: "telecom" },
-        { text: "Язык, математика, физика или информатика", spec: "cyber" },
-        { text: "Язык, математика, информатика", spec: "it" }
-      ]
-    },
-    {
-      q: "Вопрос 3. Где бы ты хотел работать после БГАС?",
-      options: [
-        { text: "Агентства, медиа, маркетинг и отделы роста в IT/телекоме", spec: "marketing" },
-        { text: "Операторы связи, дата-центры, инфраструктура", spec: "telecom" },
-        { text: "SOC-центры, банки, аудит безопасности", spec: "cyber" },
-        { text: "Продуктовые IT-команды, разработка и автоматизация", spec: "it" }
-      ]
-    }
-  ];
-
-  const SPECS = {
-    marketing: {
-      title: "Маркетинг и цифровые коммуникации",
-      subjects: "Ориентир: язык, математика, иностранный язык (уточняй актуальный список в приёмной комиссии БГАС).",
-      jobs: "Маркетолог, интернет-маркетолог, бренд-менеджер, специалист по продвижению в компаниях связи и IT."
-    },
-    telecom: {
-      title: "Инфокоммуникационные технологии / Сети связи",
-      subjects: "Ориентир: язык, физика/математика (сверь по правилам приёма БГАС).",
-      jobs: "Инженер связи, сетевой инженер, эксплуатация телеком-оборудования и дата-центров."
-    },
-    cyber: {
-      title: "Информационная безопасность",
-      subjects: "Ориентир: язык, математика, физика/информатика.",
-      jobs: "SOC-аналитик, специалист по защите информации, аудит безопасности."
-    },
-    it: {
-      title: "Программная инженерия / Разработка",
-      subjects: "Ориентир: язык, математика, информатика.",
-      jobs: "Backend/Frontend-разработчик, инженер сервисов, автоматизация."
-    }
-  };
-
-  const SCENES = {
+const story = {
     start: {
-      badge: "БГАС",
-      bg: "academy.jpg",
-      char: null,
-      blurBg: false,
-      text: "Добро пожаловать в БГАС! Выбирай маршрут:",
-      choices: [
-        { text: "1. Экскурсия с Екатериной", mode: "katya", next: "katya_intro" },
-        { text: "2. Самостоятельная прогулка", mode: "solo", next: "guard_hall" }
-      ]
+        name: "Катя (Студентка 2 курса)",
+        image: "katya.jpg",
+        text: "✨ Привет! Ты, наверное, тоже на поступление? Я — Катя, студентка 2 курса. Давай я покажу тебе академию? Ты, наверное, ещё не ориентируешься тут.",
+        choices: [
+            { text: "💬 С удовольствием! Мне как раз нужна помощь.", next: "spec_choice", onClick: () => { soloMode = false; } },
+            { text: "🚶 Спасибо, я пока самостоятельно разберусь.", next: "meet_no_start", onClick: () => { selectedSpec = null; soloMode = true; visitedLabs.clear(); } }
+        ]
     },
-    katya_intro: {
-      badge: "Екатерина",
-      bg: "corridor.jpg",
-      char: "katya.jpg",
-      blurBg: true,
-      text: "Привет! Я Катя. Сначала пройдём в холл к охраннику, потом посмотрим лаборатории и столовую, а в конце — тест на специальность.",
-      choices: [
-        { text: "Идти к охраннику в холле", next: "guard_hall" }
-      ]
+    meet_no_start: {
+        name: "Самостоятельная прогулка",
+        image: "academy.jpg",
+        text: "Ну хорошо-хорошо, гордая самостоятельность — это тоже неплохо. Если передумаешь, заглядывай на экскурсию!",
+        choices: [
+            { text: "💬 Вернуться к Кате", next: "start", onClick: () => { soloMode = false; } },
+            { text: "🚶 Пройти в лаборатории", next: "tour_lab_choice" }
+        ]
     },
-    guard_hall: {
-      badge: "Охранник • Холл",
-      bg: "corridor.jpg",
-      char: "guard.jpg",
-      blurBg: true,
-      text: "Забыли? Так не пойдёт. Без документов я вас пустить не могу.\n\nОхранник строго смотрит на вас. Что будете делать?",
-      choices: [
-        { text: "1. Хорошо, я схожу за пропуском (Завершить игру)", next: "end_pass" },
-        { text: "2. Подождите, я поступать к вам хочу! Можете пропустить?", next: "lab_bio" }
-      ]
+    spec_choice: {
+        name: "Катя (Студентка 2 курса)",
+        image: "katya.jpg",
+        text: "Отлично! Сразу определимся. На какую специальность ты планируешь поступить?",
+        choices: [
+            { text: "📈 Цифровой маркетинг", next: "mkt_hub", onClick: () => { selectedSpec = 'mkt'; } },
+            { text: "💻 Прикладная информатика", next: "ai_hub", onClick: () => { selectedSpec = 'ai'; } },
+            { text: "🌐 Системы и сети инфокоммуникаций", next: "net_hub", onClick: () => { selectedSpec = 'net'; } },
+            { text: "⚙️ Автоматизация технологических процессов и производств", next: "auto_hub", onClick: () => { selectedSpec = 'auto'; } }
+        ]
     },
-    lab_bio: {
-      badge: "1/3 • Лаборатория биометрии",
-      bg: "lab_bio.jpg",
-      char: null,
-      blurBg: false,
-      text: "Лаборатория биометрических технологий. Здесь изучают системы идентификации и защиты данных.",
-      choices: [
-        { text: "Далее → 3D-лаборатория", next: "lab_3d" }
-      ]
+
+    mkt_hub: {
+        name: "Катя (Студентка 2 курса)",
+        image: "katya.jpg",
+        text: "Здорово! Я как раз учусь на направлении «Цифровой маркетинг». Можешь задать мне пару вопросов!",
+        choices: [
+            { text: "🧠 Что вообще такое «Цифровой маркетинг»?", next: "mkt_about" },
+            { text: "🎯 Какие предметы нужно сдавать для поступления?", next: "mkt_exams" },
+            { text: "💼 Кем я буду работать после академии?", next: "mkt_job" },
+            { text: "🏃 Давай просто прогуляемся по Академии!", next: "guard_check" }
+        ]
     },
-    lab_3d: {
-      badge: "2/3 • 3D-лаборатория",
-      bg: "lab_3d.jpg",
-      char: null,
-      blurBg: false,
-      text: "3D-лаборатория. Здесь моделируют и печатают прототипы устройств.",
-      choices: [
-        { text: "Далее → Столовая", next: "canteen" }
-      ]
+    mkt_about: { name: "Катя (Студентка 2 курса)", image: "katya.jpg", text: "Это создание контента, таргет, SMM, аналитика больших данных и интернет-бизнес. Ты научишься управлять алгоритмами соцсетей!", choices: [{ text: "◀️ Вернуться к выбору вопросов", next: "mkt_hub" }, { text: "🏃 Давай просто прогуляемся по Академии!", next: "guard_check" }] },
+    mkt_exams: { name: "Катя (Студентка 2 курса)", image: "katya.jpg", text: "Для поступления нужно сдавать три предмета: белорусский/русский язык, математику и иностранный язык.", choices: [{ text: "◀️ Вернуться к выбору вопросов", next: "mkt_hub" }, { text: "🏃 Давай просто прогуляемся по Академии!", next: "guard_check" }] },
+    mkt_job: { name: "Катя (Студентка 2 курса)", image: "katya.jpg", text: "Ты сможешь работать интернет-маркетологом, бренд-менеджером, специалистом по рекламе или открыть свое digital-агентство!", choices: [{ text: "◀️ Вернуться к выбору вопросов", next: "mkt_hub" }, { text: "🏃 Давай просто прогуляемся по Академии!", next: "guard_check" }] },
+
+    ai_hub: {
+        name: "Катя (Студентка 2 курса)",
+        image: "katya.jpg",
+        text: "Отличный выбор! «Прикладная информатика» — это про код, продукты и надёжность. Что хочешь узнать?",
+        choices: [
+            { text: "🧠 Что вообще такое «Прикладная информатика»?", next: "ai_about" },
+            { text: "🎯 Какие предметы нужно сдавать для поступления?", next: "ai_exams" },
+            { text: "💼 Кем я буду работать после академии?", next: "ai_job" },
+            { text: "🚶 Давай просто прогуляемся по Академии!", next: "guard_check" }
+        ]
+    },
+    ai_about: { name: "Катя (Студентка 2 курса)", image: "katya.jpg", text: "Создание и проверка программ (разработка и тестирование). Вы учитесь писать код, создавать сайты, приложения и базы данных, а также искать в них ошибки до того, как программу увидят обычные пользователи.", choices: [{ text: "◀️ Вернуться к выбору вопросов", next: "ai_hub" }, { text: "🚶 Давай просто прогуляемся по Академии!", next: "guard_check" }] },
+    ai_exams: { name: "Катя (Студентка 2 курса)", image: "katya.jpg", text: "Для поступления нужно сдавать три предмета: русский/белорусский язык, математику и физику.", choices: [{ text: "◀️ Вернуться к выбору вопросов", next: "ai_hub" }, { text: "🚶 Давай просто прогуляемся по Академии!", next: "guard_check" }] },
+    ai_job: { name: "Катя (Студентка 2 курса)", image: "katya.jpg", text: "Ты сможешь работать разработчиком, тестировщиком или специалистом по кибербезопасности в компаниях связи (например, А1, МТС, «Белтелеком»).", choices: [{ text: "◀️ Вернуться к выбору вопросов", next: "ai_hub" }, { text: "🚶 Давай просто прогуляемся по Академии!", next: "guard_check" }] },
+
+    net_hub: {
+        name: "Катя (Студентка 2 курса)",
+        image: "katya.jpg",
+        text: "Супер! «Системы и сети инфокоммуникаций» — фундамент связи и интернета. Спрашивай!",
+        choices: [
+            { text: "🧠 Что вообще такое «Системы и сети инфокоммуникаций»?", next: "net_about" },
+            { text: "🎯 Какие предметы нужно сдавать для поступления?", next: "net_exams" },
+            { text: "💼 Кем я буду работать после академии?", next: "net_job" },
+            { text: "🚶 Давай просто прогуляемся по Академии!", next: "guard_check" }
+        ]
+    },
+    net_about: { name: "Катя (Студентка 2 курса)", image: "katya.jpg", text: "Она готовит инженеров по проектированию, настройке и обслуживанию мобильной, интернет- и телекоммуникационной инфраструктуры.", choices: [{ text: "◀️ Вернуться к выбору вопросов", next: "net_hub" }, { text: "🚶 Давай просто прогуляемся по Академии!", next: "guard_check" }] },
+    net_exams: { name: "Катя (Студентка 2 курса)", image: "katya.jpg", text: "Для поступления нужно сдавать три предмета: русский/белорусский язык, математику и физику.", choices: [{ text: "◀️ Вернуться к выбору вопросов", next: "net_hub" }, { text: "🚶 Давай просто прогуляемся по Академии!", next: "guard_check" }] },
+    net_job: { name: "Катя (Студентка 2 курса)", image: "katya.jpg", text: "Ты сможешь работать в крупнейших операторах связи и провайдерах («Белтелеком», А1, МТС, life:)), в Белтелерадиокомпании, а также сетевым инженером и системным администратором.", choices: [{ text: "◀️ Вернуться к выбору вопросов", next: "net_hub" }, { text: "🚶 Давай просто прогуляемся по Академии!", next: "guard_check" }] },
+
+    auto_hub: {
+        name: "Катя (Студентка 2 курса)",
+        image: "katya.jpg",
+        text: "Круто! «Автоматизация технологических процессов и производств» — это про умные линии и датчики. Что уточним?",
+        choices: [
+            { text: "🧠 Что вообще такое «Автоматизация технологических процессов и производств»?", next: "auto_about" },
+            { text: "🎯 Какие предметы нужно сдавать для поступления?", next: "auto_exams" },
+            { text: "💼 Кем я буду работать после академии?", next: "auto_job" },
+            { text: "🚶 Давай просто прогуляемся по Академии!", next: "guard_check" }
+        ]
+    },
+    auto_about: { name: "Катя (Студентка 2 курса)", image: "katya.jpg", text: "Это инженерная специальность, которая учит делать так, чтобы станки, линии связи, датчики и целые производства работали сами по заданным алгоритмам, а не вручную.", choices: [{ text: "◀️ Вернуться к выбору вопросов", next: "auto_hub" }, { text: "🚶 Давай просто прогуляемся по Академии!", next: "guard_check" }] },
+    auto_exams: { name: "Катя (Студентка 2 курса)", image: "katya.jpg", text: "Для поступления нужно сдавать три предмета: русский/белорусский язык, математику и физику.", choices: [{ text: "◀️ Вернуться к выбору вопросов", next: "auto_hub" }, { text: "🚶 Давай просто прогуляемся по Академии!", next: "guard_check" }] },
+    auto_job: { name: "Катя (Студентка 2 курса)", image: "katya.jpg", text: "Ты сможешь работать в компаниях связи («Белтелеком», А1, МТС), на заводах (МАЗ, МТЗ, «Интеграл»), в энергетике («Минскэнерго») или в промышленном IT.", choices: [{ text: "◀️ Вернуться к выбору вопросов", next: "auto_hub" }, { text: "🚶 Давай просто прогуляемся по Академии!", next: "guard_check" }] },
+
+    // --- Охранник (только в ветке с Катей) ---
+    guard_check: {
+        name: "Охранник",
+        image: "guard.jpg",
+        text: "<b>Стойте! Вы кто такие? Кто идет? Предъявите пропуск!</b>",
+        choices: [{ text: "Послушать, что ответит Катя", next: "guard_katya_reply" }]
+    },
+    guard_katya_reply: {
+        name: "Катя",
+        image: "corridor.jpg",
+        text: "",
+        choices: [{ text: "Послушать охранника", next: "guard_pass" }],
+        onEnter: () => {
+            story.guard_katya_reply.text = playerGender === 'male'
+                ? "Ой, извините! Это со мной. Он — абитуриент, пришел посмотреть Академию перед поступлением. У него еще нет пропуска, он только знакомится с вузом."
+                : "Ой, извините! Это со мной. Она — абитуриентка, пришла посмотреть Академию перед поступлением. У нее еще нет пропуска, она только знакомится с вузом.";
+        }
+    },
+    guard_pass: { name: "Охранник", image: "guard.jpg", text: "А, на экскурсию! Ну проходите, только не задерживайтесь.", choices: [{ text: "👉 Пройти в академию", next: "tour_lab_choice", onClick: () => { visitedLabs.clear(); } }] },
+
+    // --- Лаборатории (в любом порядке, обе обязательны) -> Столовая -> Тест ---
+    tour_lab_choice: {
+        name: "Навигация",
+        image: "corridor.jpg",
+        text: "",
+        choices: [
+            { text: "🧪 Лаборатория SMART-технологий и 3D моделирования", next: "tour_lab1" },
+            { text: "🔐 Лаборатория биометрической идентификации", next: "tour_lab2" }
+        ],
+        onEnter: () => {
+            story.tour_lab_choice.name = soloMode ? "Самостоятельный маршрут" : "Катя";
+            story.tour_lab_choice.text = soloMode ? "Куда заглянуть сначала?" : "Куда пойдем сначала?";
+        }
+    },
+    tour_lab1: {
+        name: "Лаборатория",
+        image: "lab_bio.jpg",
+        text: "",
+        choices: [{ text: "👉 Дальше", next: "after_lab_route" }],
+        onEnter: () => {
+            visitedLabs.add('lab1');
+            story.tour_lab1.name = soloMode ? "Заметки" : "Катя";
+            story.tour_lab1.text = soloMode
+                ? "Многофункциональная лаборатория SMART-технологий и 3D моделирования: 3D-принтеры, датчики, микроконтроллеры и система «Умный дом»."
+                : "Смотри, это многофункциональная лаборатория SMART-технологий и 3D моделирования. Здесь всё современно: 3D-принтеры, датчики, микроконтроллеры и система «Умный дом»!";
+            story.tour_lab1.choices[0].text = visitedLabs.size < 2
+                ? "👉 Посмотреть вторую лабораторию"
+                : "🍲 Заглянуть в студенческую столовую";
+        }
+    },
+    tour_lab2: {
+        name: "Лаборатория",
+        image: "lab_3d.jpg",
+        text: "",
+        choices: [{ text: "👉 Дальше", next: "after_lab_route" }],
+        onEnter: () => {
+            visitedLabs.add('lab2');
+            story.tour_lab2.name = soloMode ? "Заметки" : "Катя";
+            story.tour_lab2.text = soloMode
+                ? "Учебная лаборатория биометрической идентификации и видеоаналитики: камеры распознают лица и оценивают потоки людей."
+                : "А это — учебная лаборатория биометрической идентификации и видеоаналитики. На стенах умные камеры, которые распознают лица и анализируют толпу!";
+            story.tour_lab2.choices[0].text = visitedLabs.size < 2
+                ? "👉 Посмотреть вторую лабораторию"
+                : "🍲 Заглянуть в студенческую столовую";
+        }
     },
     canteen: {
-      badge: "3/3 • Столовая",
-      bg: "canteen.jpg",
-      char: null,
-      blurBg: false,
-      text: "Столовая на 3 этаже, работает до 15:00. Переходим к тесту на специальность!",
-      choices: [
-        { text: "Пройти тест →", next: "quiz_start" }
-      ]
+        name: "Столовая",
+        image: "canteen.jpg",
+        text: "",
+        choices: [
+            { text: "🥐 Взять свежую булочку и чай", next: "after_canteen_route" },
+            { text: "🍲 Взять полноценный обед", next: "after_canteen_route" },
+            { text: "🚶 Просто осмотреться и пойти дальше", next: "after_canteen_route" }
+        ],
+        onEnter: () => {
+            story.canteen.name = soloMode ? "Столовая БГАС" : "Катя";
+            story.canteen.text = soloMode
+                ? "Студенческая столовая: свежая выпечка, обеды, большие порции. Что возьмёшь?"
+                : "После экскурсии нужно подкрепиться! Это наша столовая. Здесь всегда свежая выпечка и обеды. Цены студенческие, порции большие. Что будешь?";
+        }
     },
-    end_pass: {
-      badge: "Финал",
-      bg: "corridor.jpg",
-      char: null,
-      blurBg: false,
-      text: "Вы ушли за пропуском. Возвращайтесь, когда документы будут с собой.",
-      choices: [
-        { text: "Начать заново", next: "start" }
-      ]
+    corridor_to_class: {
+        name: "Катя",
+        image: "corridor.jpg",
+        text: "Ой, как быстро пролетело время! Уже начинается моя первая пара. Пойдем скорее к аудитории 432.",
+        choices: [{ text: "🚪 Подойти к двери аудитории", next: "class_door_scene" }]
+    },
+    class_door_scene: {
+        name: "Катя",
+        image: "class_door.jpg",
+        text: "Вот наша аудитория. Заходи со мной, я покажу, как проходят занятия!",
+        choices: [{ text: "🚪 Зайти в аудиторию", next: "class_room_intro" }]
+    },
+    class_room_intro: {
+        name: "Преподаватель / Система",
+        image: "class_room.jpg",
+        text: "Вы зашли в учебную аудиторию. Идет пара. Преподаватель вывел на экран практическое задание для студентов. Попробуешь свои силы в мини-тесте?",
+        choices: [{ text: "📝 Начать тест", next: "quiz_route", onClick: () => { correctCount = 0; } }]
+    },
+    quiz_pick_spec: {
+        name: "Практикум: Выбор теста",
+        image: "class_room.jpg",
+        text: "Выбери, тест по какой специальности хочешь пройти:",
+        choices: [
+            { text: "📈 Цифровой маркетинг", next: "mkt_q1", onClick: () => { selectedSpec = 'mkt'; correctCount = 0; } },
+            { text: "💻 Прикладная информатика", next: "ai_q1", onClick: () => { selectedSpec = 'ai'; correctCount = 0; } },
+            { text: "🌐 Системы и сети инфокоммуникаций", next: "net_q1", onClick: () => { selectedSpec = 'net'; correctCount = 0; } },
+            { text: "⚙️ Автоматизация технологических процессов и производств", next: "auto_q1", onClick: () => { selectedSpec = 'auto'; correctCount = 0; } }
+        ]
+    },
+
+    mkt_q1: { name: "Практикум: Задание 1 из 3", image: "class_room.jpg", text: "🍫 <b>Шоколад с треугольной формой, в логотипе которого спрятан медведь:</b>", choices: [{ text: "A) Milka", next: "mkt_q1_wrong" }, { text: "B) Toblerone", next: "mkt_q1_ok" }, { text: "C) Ritter Sport", next: "mkt_q1_wrong" }, { text: "D) Lindt", next: "mkt_q1_wrong" }] },
+    mkt_q1_ok: { name: "Результат", image: "class_room.jpg", text: "✅ Верно! Это Toblerone.", choices: [{ text: "Следующий вопрос ➡️", next: "mkt_q2" }], onEnter: () => { correctCount++; } },
+    mkt_q1_wrong: { name: "Результат", image: "class_room.jpg", text: "❌ Неправильно. Правильный ответ: B) Toblerone.", choices: [{ text: "Следующий вопрос ➡️", next: "mkt_q2" }] },
+    mkt_q2: { name: "Практикум: Задание 2 из 3", image: "class_room.jpg", text: "💻 <b>Электроника, в логотипе которой скрыто «улыбающееся лицо»:</b>", choices: [{ text: "A) Samsung", next: "mkt_q2_wrong" }, { text: "B) Sony", next: "mkt_q2_wrong" }, { text: "C) LG", next: "mkt_q2_ok" }, { text: "D) Panasonic", next: "mkt_q2_wrong" }] },
+    mkt_q2_ok: { name: "Результат", image: "class_room.jpg", text: "✅ Верно! Это LG.", choices: [{ text: "Следующий вопрос ➡️", next: "mkt_q3" }], onEnter: () => { correctCount++; } },
+    mkt_q2_wrong: { name: "Результат", image: "class_room.jpg", text: "❌ Неправильно. Правильный ответ: C) LG.", choices: [{ text: "Следующий вопрос ➡️", next: "mkt_q3" }] },
+    mkt_q3: { name: "Практикум: Задание 3 из 3", image: "class_room.jpg", text: "🍏 <b>Слоган компании Apple:</b>", choices: [{ text: "A) «Думай иначе»", next: "mkt_q3_ok" }, { text: "B) «Связывая людей»", next: "mkt_q3_wrong" }, { text: "C) «Лучшее или ничего»", next: "mkt_q3_wrong" }, { text: "D) «Просто сделай это»", next: "mkt_q3_wrong" }] },
+    mkt_q3_ok: { name: "Результат", image: "class_room.jpg", text: "✅ Верно!", choices: [{ text: "📊 Посмотреть итоги теста", next: "quiz_finish" }], onEnter: () => { correctCount++; } },
+    mkt_q3_wrong: { name: "Результат", image: "class_room.jpg", text: "❌ Неправильно.", choices: [{ text: "📊 Посмотреть итоги теста", next: "quiz_finish" }] },
+
+    ai_q1: { name: "Практикум: Задание 1 из 3", image: "class_room.jpg", text: "🗄️ <b>Что такое база данных (БД)?</b>", choices: [{ text: "А) Папка на рабочем столе с личными фотографиями", next: "ai_q1_wrong" }, { text: "Б) Организованная структура для хранения, поиска и обработки больших объемов информации", next: "ai_q1_ok" }, { text: "В) Операционная система компьютера", next: "ai_q1_wrong" }, { text: "Г) Защищенный пароль от Wi-Fi", next: "ai_q1_wrong" }] },
+    ai_q1_ok: { name: "Результат", image: "class_room.jpg", text: "✅ Верно!", choices: [{ text: "Следующий вопрос ➡️", next: "ai_q2" }], onEnter: () => { correctCount++; } },
+    ai_q1_wrong: { name: "Результат", image: "class_room.jpg", text: "❌ Неправильно. Правильный ответ: Б.", choices: [{ text: "Следующий вопрос ➡️", next: "ai_q2" }] },
+    ai_q2: { name: "Практикум: Задание 2 из 3", image: "class_room.jpg", text: "⚙️ <b>Что такое алгоритм в программировании?</b>", choices: [{ text: "А) Язык программирования для создания сайтов", next: "ai_q2_wrong" }, { text: "Б) Четкая последовательность шагов для решения конкретной задачи", next: "ai_q2_ok" }, { text: "В) Программа для защиты компьютера от вирусов", next: "ai_q2_wrong" }, { text: "Г) Устройство для передачи данных по сети", next: "ai_q2_wrong" }] },
+    ai_q2_ok: { name: "Результат", image: "class_room.jpg", text: "✅ Верно!", choices: [{ text: "Следующий вопрос ➡️", next: "ai_q3" }], onEnter: () => { correctCount++; } },
+    ai_q2_wrong: { name: "Результат", image: "class_room.jpg", text: "❌ Неправильно. Правильный ответ: Б.", choices: [{ text: "Следующий вопрос ➡️", next: "ai_q3" }] },
+    ai_q3: { name: "Практикум: Задание 3 из 3", image: "class_room.jpg", text: "🧪 <b>Чем занимается тестировщик программного обеспечения?</b>", choices: [{ text: "А) Продает готовые программы клиентам", next: "ai_q3_wrong" }, { text: "Б) Настраивает роутеры и прокладывает интернет-кабели", next: "ai_q3_wrong" }, { text: "В) Проверяет программу на наличие ошибок и соответствие требованиям до ее выхода", next: "ai_q3_ok" }, { text: "Г) Рисует логотипы и баннеры для рекламы", next: "ai_q3_wrong" }] },
+    ai_q3_ok: { name: "Результат", image: "class_room.jpg", text: "✅ Верно!", choices: [{ text: "📊 Посмотреть итоги теста", next: "quiz_finish" }], onEnter: () => { correctCount++; } },
+    ai_q3_wrong: { name: "Результат", image: "class_room.jpg", text: "❌ Неправильно. Правильный ответ: В.", choices: [{ text: "📊 Посмотреть итоги теста", next: "quiz_finish" }] },
+
+    net_q1: { name: "Практикум: Задание 1 из 3", image: "class_room.jpg", text: "📡 <b>Что обозначает буква «G» в названиях стандартов мобильной связи (3G, 4G, 5G)?</b>", choices: [{ text: "А) Gigabyte (гигабайт)", next: "net_q1_wrong" }, { text: "Б) Global (глобальный)", next: "net_q1_wrong" }, { text: "В) Generation (поколение)", next: "net_q1_ok" }, { text: "Г) Google (компания-разработчик)", next: "net_q1_wrong" }] },
+    net_q1_ok: { name: "Результат", image: "class_room.jpg", text: "✅ Верно!", choices: [{ text: "Следующий вопрос ➡️", next: "net_q2" }], onEnter: () => { correctCount++; } },
+    net_q1_wrong: { name: "Результат", image: "class_room.jpg", text: "❌ Неправильно. Правильный ответ: В.", choices: [{ text: "Следующий вопрос ➡️", next: "net_q2" }] },
+    net_q2: { name: "Практикум: Задание 2 из 3", image: "class_room.jpg", text: "🔌 <b>Какое устройство в локальной сети соединяет несколько компьютеров напрямую друг с другом на канальном уровне?</b>", choices: [{ text: "А) Коммутатор (свитч)", next: "net_q2_ok" }, { text: "Б) Модем", next: "net_q2_wrong" }, { text: "В) Источник бесперебойного питания (ИБП)", next: "net_q2_wrong" }, { text: "Г) Процессор", next: "net_q2_wrong" }] },
+    net_q2_ok: { name: "Результат", image: "class_room.jpg", text: "✅ Верно!", choices: [{ text: "Следующий вопрос ➡️", next: "net_q3" }], onEnter: () => { correctCount++; } },
+    net_q2_wrong: { name: "Результат", image: "class_room.jpg", text: "❌ Неправильно. Правильный ответ: А.", choices: [{ text: "Следующий вопрос ➡️", next: "net_q3" }] },
+    net_q3: { name: "Практикум: Задание 3 из 3", image: "class_room.jpg", text: "📶 <b>Что измеряется в герцах (Гц, МГц, ГГц) в беспроводной связи и Wi-Fi?</b>", choices: [{ text: "А) Длина интернет-кабеля", next: "net_q3_wrong" }, { text: "Б) Частота радиосигнала (количество колебаний в секунду)", next: "net_q3_ok" }, { text: "В) Стоимость тарифа у мобильного оператора", next: "net_q3_wrong" }, { text: "Г) Количество подключенных смартфонов", next: "net_q3_wrong" }] },
+    net_q3_ok: { name: "Результат", image: "class_room.jpg", text: "✅ Верно!", choices: [{ text: "📊 Посмотреть итоги теста", next: "quiz_finish" }], onEnter: () => { correctCount++; } },
+    net_q3_wrong: { name: "Результат", image: "class_room.jpg", text: "❌ Неправильно. Правильный ответ: Б.", choices: [{ text: "📊 Посмотреть итоги теста", next: "quiz_finish" }] },
+
+    auto_q1: { name: "Практикум: Задание 1 из 3", image: "class_room.jpg", text: "🏭 <b>Какой главный плюс дает внедрение автоматизации на современном заводе или узле связи?</b>", choices: [{ text: "А) Оборудование полностью перестает нуждаться в ремонте", next: "auto_q1_wrong" }, { text: "Б) Повышается точность, скорость работы и исключаются ошибки из-за человеческой усталости", next: "auto_q1_ok" }, { text: "В) Завод перестает потреблять электроэнергию", next: "auto_q1_wrong" }, { text: "Г) Исчезает необходимость в инженерах", next: "auto_q1_wrong" }] },
+    auto_q1_ok: { name: "Результат", image: "class_room.jpg", text: "✅ Верно!", choices: [{ text: "Следующий вопрос ➡️", next: "auto_q2" }], onEnter: () => { correctCount++; } },
+    auto_q1_wrong: { name: "Результат", image: "class_room.jpg", text: "❌ Неправильно. Правильный ответ: Б.", choices: [{ text: "Следующий вопрос ➡️", next: "auto_q2" }] },
+    auto_q2: { name: "Практикум: Задание 2 из 3", image: "class_room.jpg", text: "⚡ <b>Какой базовый радиоэлемент используют для уменьшения силы тока в цепи?</b>", choices: [{ text: "А) Резистор", next: "auto_q2_ok" }, { text: "Б) Батарейку", next: "auto_q2_wrong" }, { text: "В) Выключатель", next: "auto_q2_wrong" }, { text: "Г) Предохранитель", next: "auto_q2_wrong" }] },
+    auto_q2_ok: { name: "Результат", image: "class_room.jpg", text: "✅ Верно!", choices: [{ text: "Следующий вопрос ➡️", next: "auto_q3" }], onEnter: () => { correctCount++; } },
+    auto_q2_wrong: { name: "Результат", image: "class_room.jpg", text: "❌ Неправильно. Правильный ответ: А.", choices: [{ text: "Следующий вопрос ➡️", next: "auto_q3" }] },
+    auto_q3: { name: "Практикум: Задание 3 из 3", image: "class_room.jpg", text: "🌡️ <b>В серверной сломался кондиционер и растёт температура. Что сделает автоматика в первую очередь?</b>", choices: [{ text: "А) Выключит свет во всем здании", next: "auto_q3_wrong" }, { text: "Б) Включит резервное охлаждение и отправит аварийное оповещение дежурному инженеру", next: "auto_q3_ok" }, { text: "В) Отформатирует жесткие диски на серверах", next: "auto_q3_wrong" }, { text: "Г) Просто запишет это в архив и ничего не предпримет", next: "auto_q3_wrong" }] },
+    auto_q3_ok: { name: "Результат", image: "class_room.jpg", text: "✅ Верно!", choices: [{ text: "📊 Посмотреть итоги теста", next: "quiz_finish" }], onEnter: () => { correctCount++; } },
+    auto_q3_wrong: { name: "Результат", image: "class_room.jpg", text: "❌ Неправильно. Правильный ответ: Б.", choices: [{ text: "📊 Посмотреть итоги теста", next: "quiz_finish" }] },
+
+    quiz_finish: {
+        name: "Итог",
+        image: "academy.jpg",
+        text: "",
+        choices: [{ text: "🔄 Начать заново", next: "start", onClick: () => { correctCount = 0; selectedSpec = null; soloMode = false; visitedLabs.clear(); } }],
+        onEnter: () => {
+            story.quiz_finish.name = soloMode ? "Итог маршрута" : "Катя";
+            story.quiz_finish.image = soloMode ? "academy.jpg" : "katya.jpg";
+            const intro = soloMode
+                ? "✨ Самостоятельный маршрут по БГАС завершён!"
+                : "✨ Вот и подошел к концу наш ознакомительный день в БГАС!";
+            document.getElementById('dialogue-text').innerHTML =
+                `${intro}<br><br>` +
+                `📊 <b>Результаты теста:</b> правильных ответов: <b>${correctCount} из ${totalQuestions}</b>.<br><br>` +
+                `Надеюсь, тебе понравилось у нас. Ждем тебя в числе студентов!`;
+        }
     }
-  };
+};
 
-  function renderScene(id) {
-    const s = SCENES[id];
-    if (!s) return;
+function startQuest(gender) {
+    playerGender = gender;
+    correctCount = 0;
+    selectedSpec = null;
+    soloMode = false;
+    visitedLabs.clear();
+    renderNode('start');
+}
 
-    document.getElementById("bg-img").src = s.bg;
-    document.getElementById("bg-img").className = s.blurBg ? "scene-bg blur" : "scene-bg";
+function renderNode(key) {
+    if (key === 'after_lab_route') {
+        if (!visitedLabs.has('lab1')) key = 'tour_lab1';
+        else if (!visitedLabs.has('lab2')) key = 'tour_lab2';
+        else key = 'canteen';
+    }
+    if (key === 'after_canteen_route') {
+        key = soloMode ? 'quiz_pick_spec' : 'corridor_to_class';
+    }
+    if (key === 'quiz_route') {
+        key = selectedSpec ? `${selectedSpec}_q1` : 'quiz_pick_spec';
+    }
+    const node = story[key];
+    if (!node) return;
 
-    const charImg = document.getElementById("char-img");
-    if (s.char) {
-      charImg.src = s.char;
-      charImg.style.display = "block";
-    } else {
-      charImg.style.display = "none";
+    if (typeof node.onEnter === 'function') {
+        node.onEnter();
     }
 
-    const badge = document.getElementById("badge");
-    const prefix = mode === "katya" ? "С Катей • " : "";
-    badge.textContent = s.badge ? prefix + s.badge : "";
-    badge.style.display = s.badge ? "block" : "none";
+    document.getElementById('char-name').textContent = node.name;
+    document.getElementById('visual-area').style.backgroundImage = `url('${node.image}')`;
+    if (key !== 'quiz_finish') {
+        document.getElementById('dialogue-text').innerHTML = node.text;
+    }
 
-    document.getElementById("text").textContent = s.text;
-    const choices = document.getElementById("choices");
-    choices.innerHTML = "";
+    const container = document.getElementById('choices-container');
+    container.innerHTML = '';
 
-    s.choices.forEach((c) => {
-      const btn = document.createElement("button");
-      btn.className = "btn";
-      btn.textContent = c.text;
-      btn.onclick = () => {
-        if (c.mode) mode = c.mode;
-        if (c.next === "quiz_start") startQuiz();
-        else renderScene(c.next);
-      };
-      choices.appendChild(btn);
+    node.choices.forEach(choice => {
+        const btn = document.createElement('button');
+        btn.className = 'choice-btn';
+        btn.type = 'button';
+        btn.textContent = choice.text;
+        btn.onclick = () => {
+            if (typeof choice.onClick === 'function') {
+                choice.onClick();
+            }
+            renderNode(choice.next);
+        };
+        container.appendChild(btn);
     });
-  }
+}
 
-  function startQuiz() {
-    points = { marketing: 0, telecom: 0, cyber: 0, it: 0 };
-    renderQuestion(0);
-  }
-
-  function renderQuestion(idx) {
-    if (idx >= QUIZ.length) {
-      const topKey = Object.entries(points).sort((a, b) => b[1] - a[1])[0][0];
-      const spec = SPECS[topKey];
-
-      document.getElementById("badge").textContent = (mode === "katya" ? "С Катей • " : "") + "Твоя специальность";
-      document.getElementById("char-img").style.display = "none";
-      document.getElementById("bg-img").src = "corridor.jpg";
-      document.getElementById("bg-img").className = "scene-bg blur";
-      document.getElementById("text").textContent =
-        `Тебе подходит: ${spec.title}\n\n` +
-        `Предметы (ориентир): ${spec.subjects}\n\n` +
-        `Где сможешь работать: ${spec.jobs}`;
-
-      const choices = document.getElementById("choices");
-      choices.innerHTML = "";
-
-      const retry = document.createElement("button");
-      retry.className = "btn";
-      retry.textContent = "Пройти тест заново";
-      retry.onclick = startQuiz;
-
-      const home = document.createElement("button");
-      home.className = "btn secondary";
-      home.textContent = "В начало";
-      home.onclick = () => { mode = "solo"; renderScene("start"); };
-
-      choices.append(retry, home);
-      return;
-    }
-
-    const item = QUIZ[idx];
-    document.getElementById("badge").textContent = (mode === "katya" ? "С Катей • " : "") + `Тест ${idx + 1}/${QUIZ.length}`;
-    document.getElementById("char-img").style.display = "none";
-    document.getElementById("bg-img").src = "class_room.jpg";
-    document.getElementById("bg-img").className = "scene-bg";
-    document.getElementById("text").textContent = item.q;
-
-    const choices = document.getElementById("choices");
-    choices.innerHTML = "";
-
-    item.options.forEach((opt) => {
-      const btn = document.createElement("button");
-      btn.className = "btn";
-      btn.textContent = opt.text;
-      btn.onclick = () => {
-        points[opt.spec] += 1;
-        renderQuestion(idx + 1);
-      };
-      choices.appendChild(btn);
-    });
-  }
-
-  renderScene("start");
+document.getElementById('btn-male').addEventListener('click', () => startQuest('male'));
+document.getElementById('btn-female').addEventListener('click', () => startQuest('female'));
 </script>
 </body>
 </html>
