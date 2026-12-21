@@ -77,4 +77,192 @@
       backdrop-filter: blur(4px);
     }
     .content {
-      padding: 16
+      padding: 16px;
+    }
+    .text {
+      font-size: 14px;
+      line-height: 1.5;
+      color: #e8e8ee;
+      margin-bottom: 16px;
+      white-space: pre-line;
+    }
+    .choices {
+      display: flex;
+      flex-direction: column;
+      gap: 10px;
+    }
+    .btn {
+      width: 100%;
+      padding: 13px 14px;
+      border: none;
+      border-radius: 12px;
+      background: #e5b84b;
+      color: #16161a;
+      font-size: 14px;
+      font-weight: 600;
+      text-align: left;
+      cursor: pointer;
+      transition: transform 0.08s ease, opacity 0.15s ease;
+    }
+    .btn:active {
+      transform: scale(0.98);
+      opacity: 0.9;
+    }
+    .btn.secondary {
+      background: #323240;
+      color: #ffffff;
+    }
+  </style>
+</head>
+<body>
+  <div class="app">
+    <div class="header">УО «Белорусская государственная академия связи» • БГАС</div>
+    <div class="scene-view" id="scene-view">
+      <img id="bg-img" class="scene-bg" src="corridor.jpg" alt="Фон">
+      <img id="char-img" class="character" src="" alt="" style="display:none;">
+      <div class="badge" id="badge" style="display:none;"></div>
+    </div>
+    <div class="content">
+      <div class="text" id="text"></div>
+      <div class="choices" id="choices"></div>
+    </div>
+  </div>
+
+  <script>
+    const tg = window.Telegram && window.Telegram.WebApp;
+    if (tg) {
+      tg.ready();
+      tg.expand();
+    }
+
+    const SCENES = {
+      start: {
+        badge: "Вход в БГАС",
+        bg: "corridor.jpg",
+        char: null,
+        blurBg: false,
+        text: "Вы находитесь в холле академии связи. Куда пойдёте?",
+        choices: [
+          { text: "1. Пойти с Екатериной (экскурсия)", next: "katya_intro" },
+          { text: "2. Пойти самостоятельно", next: "guard_solo" }
+        ]
+      },
+      katya_intro: {
+        badge: "Екатерина",
+        bg: "corridor.jpg",
+        char: "katya.jpg",
+        blurBg: true,
+        text: "Привет! Я Катя. Могу показать тебе академию, но сначала нужно пройти мимо охраны.",
+        choices: [
+          { text: "Пошли к охраннику", next: "guard_solo" },
+          { text: "Назад в холл", next: "start" }
+        ]
+      },
+      guard_solo: {
+        badge: "Охранник",
+        bg: "guard.jpg",
+        char: null,
+        blurBg: false,
+        text: "Забыли? Так не пойдёт. Без документов я вас пустить не могу.\n\nОхранник строго смотрит на вас. Что будете делать?",
+        choices: [
+          { text: "1. Хорошо, я схожу за пропуском (Завершить игру)", next: "end_pass" },
+          { text: "2. Подождите, я поступать к вам хочу! Можете пропустить?", next: "locations" }
+        ]
+      },
+      locations: {
+        badge: "Холл академии",
+        bg: "corridor.jpg",
+        char: null,
+        blurBg: false,
+        text: "Охранник пропускает вас внутрь. Куда заглянете сначала?",
+        choices: [
+          { text: "1. Лаборатория биометрических технологий", next: "lab_bio" },
+          { text: "2. 3D-лаборатория", next: "lab_3d" },
+          { text: "3. Столовая (3 этаж, до 15:00)", next: "canteen" }
+        ]
+      },
+      lab_bio: {
+        badge: "Биометрическая лаборатория",
+        bg: "lab_bio.jpg",
+        char: null,
+        blurBg: false,
+        text: "Здесь студенты изучают современные системы идентификации и защиты данных.",
+        choices: [
+          { text: "Вернуться к выбору локаций", next: "locations" }
+        ]
+      },
+      lab_3d: {
+        badge: "3D-лаборатория",
+        bg: "lab_3d.jpg",
+        char: null,
+        blurBg: false,
+        text: "Тут моделируют и печатают прототипы устройств.",
+        choices: [
+          { text: "Вернуться к выбору локаций", next: "locations" }
+        ]
+      },
+      canteen: {
+        badge: "Столовая",
+        bg: "canteen.jpg",
+        char: null,
+        blurBg: false,
+        text: "Столовая находится на третьем этаже и работает до 15:00. Отличное место перекусить между парами!",
+        choices: [
+          { text: "Вернуться к выбору локаций", next: "locations" }
+        ]
+      },
+      end_pass: {
+        badge: "Финал",
+        bg: "corridor.jpg",
+        char: null,
+        blurBg: false,
+        text: "Вы отправились за пропуском. Возвращайтесь, когда документы будут с собой!",
+        choices: [
+          { text: "Начать заново", next: "start" }
+        ]
+      }
+    };
+
+    function renderScene(id) {
+      const s = SCENES[id];
+      if (!s) return;
+
+      const bgImg = document.getElementById("bg-img");
+      const charImg = document.getElementById("char-img");
+      const badge = document.getElementById("badge");
+      const text = document.getElementById("text");
+      const choices = document.getElementById("choices");
+
+      bgImg.src = s.bg;
+      bgImg.className = s.blurBg ? "scene-bg blur" : "scene-bg";
+
+      if (s.char) {
+        charImg.src = s.char;
+        charImg.style.display = "block";
+      } else {
+        charImg.style.display = "none";
+      }
+
+      if (s.badge) {
+        badge.textContent = s.badge;
+        badge.style.display = "block";
+      } else {
+        badge.style.display = "none";
+      }
+
+      text.textContent = s.text;
+      choices.innerHTML = "";
+
+      s.choices.forEach((c) => {
+        const btn = document.createElement("button");
+        btn.className = c.secondary ? "btn secondary" : "btn";
+        btn.textContent = c.text;
+        btn.onclick = () => renderScene(c.next);
+        choices.appendChild(btn);
+      });
+    }
+
+    renderScene("start");
+  </script>
+</body>
+</html>
