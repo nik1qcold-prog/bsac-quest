@@ -1,272 +1,272 @@
 <!DOCTYPE html>
 <html lang="ru">
 <head>
-  <meta charset="UTF-8">
-  <meta name="viewport" content="width=device-width, initial-scale=1.0, maximum-scale=1.0, user-scalable=no">
-  <title>Один день в БГАС</title>
-  <script src="https://telegram.org/js/telegram-web-app.js"></script>
-  <style>
-    * { box-sizing: border-box; margin: 0; padding: 0; font-family: -apple-system, BlinkMacSystemFont, "Segoe UI", Roboto, Helvetica, Arial, sans-serif; }
-    body { background: #121212; color: #fff; min-height: 100vh; display: flex; justify-content: center; align-items: flex-start; padding: 12px; }
-    .app { width: 100%; max-width: 440px; background: #1e1e24; border-radius: 18px; overflow: hidden; box-shadow: 0 10px 30px rgba(0,0,0,0.5); }
-    .header { background: #2b2b36; padding: 12px 16px; text-align: center; font-size: 13px; font-weight: 600; color: #d4d4dc; border-bottom: 1px solid rgba(255,255,255,0.08); }
-    .scene-view { position: relative; width: 100%; height: 290px; background: #000; overflow: hidden; display: flex; justify-content: center; align-items: flex-end; }
-    .scene-bg { position: absolute; inset: 0; width: 100%; height: 100%; object-fit: cover; z-index: 1; }
-    .scene-bg.blur { filter: blur(2px) brightness(0.8); transform: scale(1.03); }
-    .character { position: relative; z-index: 2; max-height: 92%; max-width: 85%; object-fit: contain; filter: drop-shadow(0 8px 18px rgba(0,0,0,0.65)); }
-    .badge { position: absolute; top: 12px; left: 12px; z-index: 3; background: rgba(0,0,0,0.65); color: #fff; padding: 5px 12px; border-radius: 20px; font-size: 12px; font-weight: 600; backdrop-filter: blur(4px); }
-    .content { padding: 16px; }
-    .text { font-size: 14px; line-height: 1.5; color: #e8e8ee; margin-bottom: 14px; white-space: pre-line; }
-    .choices { display: flex; flex-direction: column; gap: 10px; }
-    .btn { width: 100%; padding: 13px 14px; border: none; border-radius: 12px; background: #e5b84b; color: #16161a; font-size: 14px; font-weight: 600; text-align: left; cursor: pointer; }
-    .btn.secondary { background: #323240; color: #fff; }
-  </style>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>Один день в БГАС | Веб-квест</title>
+<script src="https://telegram.org/js/telegram-web-app.js"></script>
+<style>
+  * { box-sizing: border-box; margin: 0; padding: 0; font-family: -apple-system, BlinkMacSystemFont, "Segoe UI", Roboto, Helvetica, Arial, sans-serif; }
+  body { background: #121212; color: #fff; min-height: 100vh; display: flex; justify-content: center; align-items: flex-start; padding: 12px; }
+  .app { width: 100%; max-width: 440px; background: #1e1e24; border-radius: 18px; overflow: hidden; box-shadow: 0 10px 30px rgba(0,0,0,0.5); }
+  .header { background: #2b2b36; padding: 12px 16px; text-align: center; font-size: 13px; font-weight: 600; color: #d4d4dc; border-bottom: 1px solid rgba(255,255,255,0.08); }
+  .scene-view { position: relative; width: 100%; height: 290px; background: #000; overflow: hidden; display: flex; justify-content: center; align-items: flex-end; }
+  .scene-bg { position: absolute; inset: 0; width: 100%; height: 100%; object-fit: cover; z-index: 1; }
+  .scene-bg.blur { filter: blur(2px) brightness(0.8); transform: scale(1.03); }
+  .character { position: relative; z-index: 2; max-height: 92%; max-width: 85%; object-fit: contain; filter: drop-shadow(0 8px 18px rgba(0,0,0,0.65)); }
+  .badge { position: absolute; top: 12px; left: 12px; z-index: 3; background: rgba(0,0,0,0.65); color: #fff; padding: 5px 12px; border-radius: 20px; font-size: 12px; font-weight: 600; backdrop-filter: blur(4px); }
+  .content { padding: 16px; }
+  .text { font-size: 14px; line-height: 1.5; color: #e8e8ee; margin-bottom: 14px; white-space: pre-line; }
+  .choices { display: flex; flex-direction: column; gap: 10px; }
+  .btn { width: 100%; padding: 13px 14px; border: none; border-radius: 12px; background: #e5b84b; color: #16161a; font-size: 14px; font-weight: 600; text-align: left; cursor: pointer; }
+  .btn.secondary { background: #323240; color: #fff; }
+</style>
 </head>
 <body>
-  <div class="app">
-    <div class="header">УО «Белорусская государственная академия связи» • БГАС</div>
-    <div class="scene-view">
-      <img id="bg-img" class="scene-bg" src="academy.jpg" alt="Фон">
-      <img id="char-img" class="character" src="" alt="" style="display:none;">
-      <div class="badge" id="badge" style="display:none;"></div>
-    </div>
-    <div class="content">
-      <div class="text" id="text"></div>
-      <div class="choices" id="choices"></div>
-    </div>
+<div class="app">
+  <div class="header">УО «Белорусская государственная академия связи» • БГАС</div>
+  <div class="scene-view">
+    <img id="bg-img" class="scene-bg" src="academy.jpg" alt="Фон">
+    <img id="char-img" class="character" src="" alt="" style="display:none;">
+    <div class="badge" id="badge" style="display:none;"></div>
   </div>
+  <div class="content">
+    <div class="text" id="text"></div>
+    <div class="choices" id="choices"></div>
+  </div>
+</div>
 
-  <script>
-    const tg = window.Telegram && window.Telegram.WebApp;
-    if (tg) { tg.ready(); tg.expand(); }
+<script>
+  const tg = window.Telegram && window.Telegram.WebApp;
+  if (tg) { tg.ready(); tg.expand(); }
 
-    let mode = "solo";
-    let points = { marketing: 0, telecom: 0, cyber: 0, it: 0 };
+  let mode = "solo";
+  let points = { marketing: 0, telecom: 0, cyber: 0, it: 0 };
 
-    const QUIZ = [
-      {
-        q: "Вопрос 1. Какое направление тебе ближе всего?",
-        options: [
-          { text: "Маркетинг, продвижение, реклама и коммуникации", spec: "marketing" },
-          { text: "Связь, сети, телеком и инфраструктура", spec: "telecom" },
-          { text: "Защита данных, кибербезопасность и биометрия", spec: "cyber" },
-          { text: "Разработка, ПО, интерфейсы и 3D", spec: "it" }
-        ]
-      },
-      {
-        q: "Вопрос 2. Какие предметы даются легче или интереснее?",
-        options: [
-          { text: "Обществоведение, иностранный язык, математика", spec: "marketing" },
-          { text: "Физика, математика, иностранный язык", spec: "telecom" },
-          { text: "Математика, информатика, физика", spec: "cyber" },
-          { text: "Математика, информатика, английский", spec: "it" }
-        ]
-      },
-      {
-        q: "Вопрос 3. Кем видишь себя после выпуска?",
-        options: [
-          { text: "Маркетологом, бренд-менеджером, специалистом по продвижению", spec: "marketing" },
-          { text: "Инженером связи, сетевым архитектором", spec: "telecom" },
-          { text: "Специалистом по ИБ, аналитиком защиты данных", spec: "cyber" },
-          { text: "Разработчиком, продуктовым/UI-инженером", spec: "it" }
-        ]
-      }
-    ];
+  const QUIZ = [
+    {
+      q: "Вопрос 1. Кем ты видишь себя в будущем после выпуска?",
+      options: [
+        { text: "Маркетологом / специалистом по продвижению и бренду", spec: "marketing" },
+        { text: "Инженером связи / сетевым архитектором", spec: "telecom" },
+        { text: "Специалистом по кибербезопасности / защите данных", spec: "cyber" },
+        { text: "Разработчиком ПО / инженером цифровых продуктов", spec: "it" }
+      ]
+    },
+    {
+      q: "Вопрос 2. Какие предметы ближе и легче сдавать?",
+      options: [
+        { text: "Язык, математика, иностранный язык / обществоведение", spec: "marketing" },
+        { text: "Язык, физика, математика", spec: "telecom" },
+        { text: "Язык, математика, физика или информатика", spec: "cyber" },
+        { text: "Язык, математика, информатика", spec: "it" }
+      ]
+    },
+    {
+      q: "Вопрос 3. Где бы ты хотел работать после БГАС?",
+      options: [
+        { text: "Агентства, медиа, маркетинг и отделы роста в IT/телекоме", spec: "marketing" },
+        { text: "Операторы связи, дата-центры, инфраструктура", spec: "telecom" },
+        { text: "SOC-центры, банки, аудит безопасности", spec: "cyber" },
+        { text: "Продуктовые IT-команды, разработка и автоматизация", spec: "it" }
+      ]
+    }
+  ];
 
-    const SPECS = {
-      marketing: {
-        title: "Маркетинг / Цифровые коммуникации",
-        subjects: "Ориентир: язык, математика, иностранный язык (уточняй актуальный перечень в приёмной комиссии БГАС).",
-        jobs: "Маркетолог, интернет-маркетолог, менеджер проектов, специалист по продвижению в компаниях связи и IT."
-      },
-      telecom: {
-        title: "Инфокоммуникационные технологии / Сети связи",
-        subjects: "Ориентир: язык, физика/математика (уточняй по правилам приёма БГАС).",
-        jobs: "Инженер связи, сетевой инженер, эксплуатация телеком-оборудования и дата-центров."
-      },
-      cyber: {
-        title: "Информационная безопасность",
-        subjects: "Ориентир: язык, математика, физика/информатика.",
-        jobs: "SOC-аналитик, специалист по защите информации, аудит безопасности."
-      },
-      it: {
-        title: "Программная инженерия / Разработка",
-        subjects: "Ориентир: язык, математика, информатика.",
-        jobs: "Backend/Frontend-разработчик, инженер сервисов, автоматизация."
-      }
-    };
+  const SPECS = {
+    marketing: {
+      title: "Маркетинг и цифровые коммуникации",
+      subjects: "Ориентир: язык, математика, иностранный язык (уточняй актуальный список в приёмной комиссии БГАС).",
+      jobs: "Маркетолог, интернет-маркетолог, бренд-менеджер, специалист по продвижению в компаниях связи и IT."
+    },
+    telecom: {
+      title: "Инфокоммуникационные технологии / Сети связи",
+      subjects: "Ориентир: язык, физика/математика (сверь по правилам приёма БГАС).",
+      jobs: "Инженер связи, сетевой инженер, эксплуатация телеком-оборудования и дата-центров."
+    },
+    cyber: {
+      title: "Информационная безопасность",
+      subjects: "Ориентир: язык, математика, физика/информатика.",
+      jobs: "SOC-аналитик, специалист по защите информации, аудит безопасности."
+    },
+    it: {
+      title: "Программная инженерия / Разработка",
+      subjects: "Ориентир: язык, математика, информатика.",
+      jobs: "Backend/Frontend-разработчик, инженер сервисов, автоматизация."
+    }
+  };
 
-    const SCENES = {
-      start: {
-        badge: "БГАС",
-        bg: "academy.jpg",
-        char: null,
-        blurBg: false,
-        text: "Добро пожаловать в БГАС! Выбирай маршрут:",
-        choices: [
-          { text: "1. Экскурсия с Екатериной", mode: "katya", next: "katya_intro" },
-          { text: "2. Самостоятельная прогулка", mode: "solo", next: "guard_hall" }
-        ]
-      },
-      katya_intro: {
-        badge: "Екатерина",
-        bg: "corridor.jpg",
-        char: "katya.jpg",
-        blurBg: true,
-        text: "Привет! Я Катя. Сначала пройдём в холл к охраннику, потом посмотрим лаборатории и столовую, а в конце — тест на специальность.",
-        choices: [
-          { text: "Идти к охраннику в холле", next: "guard_hall" }
-        ]
-      },
-      guard_hall: {
-        badge: "Охранник • Холл",
-        bg: "corridor.jpg",
-        char: "guard.jpg",
-        blurBg: true,
-        text: "Забыли? Так не пойдёт. Без документов я вас пустить не могу.\n\nОхранник строго смотрит на вас. Что будете делать?",
-        choices: [
-          { text: "1. Хорошо, я схожу за пропуском (Завершить игру)", next: "end_pass" },
-          { text: "2. Подождите, я поступать к вам хочу! Можете пропустить?", next: "lab_bio" }
-        ]
-      },
-      lab_bio: {
-        badge: "1/3 • Лаборатория биометрии",
-        bg: "lab_bio.jpg",
-        char: null,
-        blurBg: false,
-        text: "Лаборатория биометрических технологий. Здесь изучают системы идентификации и защиты данных.",
-        choices: [
-          { text: "Далее → 3D-лаборатория", next: "lab_3d" }
-        ]
-      },
-      lab_3d: {
-        badge: "2/3 • 3D-лаборатория",
-        bg: "lab_3d.jpg",
-        char: null,
-        blurBg: false,
-        text: "3D-лаборатория. Здесь моделируют и печатают прототипы устройств.",
-        choices: [
-          { text: "Далее → Столовая", next: "canteen" }
-        ]
-      },
-      canteen: {
-        badge: "3/3 • Столовая",
-        bg: "canteen.jpg",
-        char: null,
-        blurBg: false,
-        text: "Столовая на 3 этаже, работает до 15:00. Переходим к тесту на специальность!",
-        choices: [
-          { text: "Пройти тест →", next: "quiz_start" }
-        ]
-      },
-      end_pass: {
-        badge: "Финал",
-        bg: "corridor.jpg",
-        char: null,
-        blurBg: false,
-        text: "Вы ушли за пропуском. Возвращайтесь, когда документы будут с собой.",
-        choices: [
-          { text: "Начать заново", next: "start" }
-        ]
-      }
-    };
+  const SCENES = {
+    start: {
+      badge: "БГАС",
+      bg: "academy.jpg",
+      char: null,
+      blurBg: false,
+      text: "Добро пожаловать в БГАС! Выбирай маршрут:",
+      choices: [
+        { text: "1. Экскурсия с Екатериной", mode: "katya", next: "katya_intro" },
+        { text: "2. Самостоятельная прогулка", mode: "solo", next: "guard_hall" }
+      ]
+    },
+    katya_intro: {
+      badge: "Екатерина",
+      bg: "corridor.jpg",
+      char: "katya.jpg",
+      blurBg: true,
+      text: "Привет! Я Катя. Сначала пройдём в холл к охраннику, потом посмотрим лаборатории и столовую, а в конце — тест на специальность.",
+      choices: [
+        { text: "Идти к охраннику в холле", next: "guard_hall" }
+      ]
+    },
+    guard_hall: {
+      badge: "Охранник • Холл",
+      bg: "corridor.jpg",
+      char: "guard.jpg",
+      blurBg: true,
+      text: "Забыли? Так не пойдёт. Без документов я вас пустить не могу.\n\nОхранник строго смотрит на вас. Что будете делать?",
+      choices: [
+        { text: "1. Хорошо, я схожу за пропуском (Завершить игру)", next: "end_pass" },
+        { text: "2. Подождите, я поступать к вам хочу! Можете пропустить?", next: "lab_bio" }
+      ]
+    },
+    lab_bio: {
+      badge: "1/3 • Лаборатория биометрии",
+      bg: "lab_bio.jpg",
+      char: null,
+      blurBg: false,
+      text: "Лаборатория биометрических технологий. Здесь изучают системы идентификации и защиты данных.",
+      choices: [
+        { text: "Далее → 3D-лаборатория", next: "lab_3d" }
+      ]
+    },
+    lab_3d: {
+      badge: "2/3 • 3D-лаборатория",
+      bg: "lab_3d.jpg",
+      char: null,
+      blurBg: false,
+      text: "3D-лаборатория. Здесь моделируют и печатают прототипы устройств.",
+      choices: [
+        { text: "Далее → Столовая", next: "canteen" }
+      ]
+    },
+    canteen: {
+      badge: "3/3 • Столовая",
+      bg: "canteen.jpg",
+      char: null,
+      blurBg: false,
+      text: "Столовая на 3 этаже, работает до 15:00. Переходим к тесту на специальность!",
+      choices: [
+        { text: "Пройти тест →", next: "quiz_start" }
+      ]
+    },
+    end_pass: {
+      badge: "Финал",
+      bg: "corridor.jpg",
+      char: null,
+      blurBg: false,
+      text: "Вы ушли за пропуском. Возвращайтесь, когда документы будут с собой.",
+      choices: [
+        { text: "Начать заново", next: "start" }
+      ]
+    }
+  };
 
-    function renderScene(id) {
-      const s = SCENES[id];
-      if (!s) return;
+  function renderScene(id) {
+    const s = SCENES[id];
+    if (!s) return;
 
-      document.getElementById("bg-img").src = s.bg;
-      document.getElementById("bg-img").className = s.blurBg ? "scene-bg blur" : "scene-bg";
+    document.getElementById("bg-img").src = s.bg;
+    document.getElementById("bg-img").className = s.blurBg ? "scene-bg blur" : "scene-bg";
 
-      const charImg = document.getElementById("char-img");
-      if (s.char) {
-        charImg.src = s.char;
-        charImg.style.display = "block";
-      } else {
-        charImg.style.display = "none";
-      }
-
-      const badge = document.getElementById("badge");
-      const prefix = mode === "katya" ? "С Катей • " : "";
-      badge.textContent = s.badge ? prefix + s.badge : "";
-      badge.style.display = s.badge ? "block" : "none";
-
-      document.getElementById("text").textContent = s.text;
-      const choices = document.getElementById("choices");
-      choices.innerHTML = "";
-
-      s.choices.forEach((c) => {
-        const btn = document.createElement("button");
-        btn.className = "btn";
-        btn.textContent = c.text;
-        btn.onclick = () => {
-          if (c.mode) mode = c.mode;
-          if (c.next === "quiz_start") startQuiz();
-          else renderScene(c.next);
-        };
-        choices.appendChild(btn);
-      });
+    const charImg = document.getElementById("char-img");
+    if (s.char) {
+      charImg.src = s.char;
+      charImg.style.display = "block";
+    } else {
+      charImg.style.display = "none";
     }
 
-    function startQuiz() {
-      points = { marketing: 0, telecom: 0, cyber: 0, it: 0 };
-      renderQuestion(0);
-    }
+    const badge = document.getElementById("badge");
+    const prefix = mode === "katya" ? "С Катей • " : "";
+    badge.textContent = s.badge ? prefix + s.badge : "";
+    badge.style.display = s.badge ? "block" : "none";
 
-    function renderQuestion(idx) {
-      if (idx >= QUIZ.length) {
-        const topKey = Object.entries(points).sort((a, b) => b[1] - a[1])[0][0];
-        const spec = SPECS[topKey];
+    document.getElementById("text").textContent = s.text;
+    const choices = document.getElementById("choices");
+    choices.innerHTML = "";
 
-        document.getElementById("badge").textContent = (mode === "katya" ? "С Катей • " : "") + "Твоя специальность";
-        document.getElementById("char-img").style.display = "none";
-        document.getElementById("bg-img").src = "corridor.jpg";
-        document.getElementById("bg-img").className = "scene-bg blur";
-        document.getElementById("text").textContent =
-          `Тебе подходит: ${spec.title}\n\n` +
-          `Предметы (ориентир): ${spec.subjects}\n\n` +
-          `Где сможешь работать: ${spec.jobs}`;
+    s.choices.forEach((c) => {
+      const btn = document.createElement("button");
+      btn.className = "btn";
+      btn.textContent = c.text;
+      btn.onclick = () => {
+        if (c.mode) mode = c.mode;
+        if (c.next === "quiz_start") startQuiz();
+        else renderScene(c.next);
+      };
+      choices.appendChild(btn);
+    });
+  }
 
-        const choices = document.getElementById("choices");
-        choices.innerHTML = "";
+  function startQuiz() {
+    points = { marketing: 0, telecom: 0, cyber: 0, it: 0 };
+    renderQuestion(0);
+  }
 
-        const retry = document.createElement("button");
-        retry.className = "btn";
-        retry.textContent = "Пройти тест заново";
-        retry.onclick = startQuiz;
+  function renderQuestion(idx) {
+    if (idx >= QUIZ.length) {
+      const topKey = Object.entries(points).sort((a, b) => b[1] - a[1])[0][0];
+      const spec = SPECS[topKey];
 
-        const home = document.createElement("button");
-        home.className = "btn secondary";
-        home.textContent = "В начало";
-        home.onclick = () => { mode = "solo"; renderScene("start"); };
-
-        choices.append(retry, home);
-        return;
-      }
-
-      const item = QUIZ[idx];
-      document.getElementById("badge").textContent = (mode === "katya" ? "С Катей • " : "") + `Тест ${idx + 1}/${QUIZ.length}`;
+      document.getElementById("badge").textContent = (mode === "katya" ? "С Катей • " : "") + "Твоя специальность";
       document.getElementById("char-img").style.display = "none";
-      document.getElementById("bg-img").src = "class_room.jpg";
-      document.getElementById("bg-img").className = "scene-bg";
-      document.getElementById("text").textContent = item.q;
+      document.getElementById("bg-img").src = "corridor.jpg";
+      document.getElementById("bg-img").className = "scene-bg blur";
+      document.getElementById("text").textContent =
+        `Тебе подходит: ${spec.title}\n\n` +
+        `Предметы (ориентир): ${spec.subjects}\n\n` +
+        `Где сможешь работать: ${spec.jobs}`;
 
       const choices = document.getElementById("choices");
       choices.innerHTML = "";
 
-      item.options.forEach((opt) => {
-        const btn = document.createElement("button");
-        btn.className = "btn";
-        btn.textContent = opt.text;
-        btn.onclick = () => {
-          points[opt.spec] += 1;
-          renderQuestion(idx + 1);
-        };
-        choices.appendChild(btn);
-      });
+      const retry = document.createElement("button");
+      retry.className = "btn";
+      retry.textContent = "Пройти тест заново";
+      retry.onclick = startQuiz;
+
+      const home = document.createElement("button");
+      home.className = "btn secondary";
+      home.textContent = "В начало";
+      home.onclick = () => { mode = "solo"; renderScene("start"); };
+
+      choices.append(retry, home);
+      return;
     }
 
-    renderScene("start");
-  </script>
+    const item = QUIZ[idx];
+    document.getElementById("badge").textContent = (mode === "katya" ? "С Катей • " : "") + `Тест ${idx + 1}/${QUIZ.length}`;
+    document.getElementById("char-img").style.display = "none";
+    document.getElementById("bg-img").src = "class_room.jpg";
+    document.getElementById("bg-img").className = "scene-bg";
+    document.getElementById("text").textContent = item.q;
+
+    const choices = document.getElementById("choices");
+    choices.innerHTML = "";
+
+    item.options.forEach((opt) => {
+      const btn = document.createElement("button");
+      btn.className = "btn";
+      btn.textContent = opt.text;
+      btn.onclick = () => {
+        points[opt.spec] += 1;
+        renderQuestion(idx + 1);
+      };
+      choices.appendChild(btn);
+    });
+  }
+
+  renderScene("start");
+</script>
 </body>
 </html>
