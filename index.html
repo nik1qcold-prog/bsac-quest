@@ -133,7 +133,7 @@ const story = {
     },
     guard_katya_reply: {
         name: 'Катя',
-        image: 'corridor.jpg',
+        image: 'katuy_hall.jpeg',
         text: () => playerGender === 'male'
             ? 'Ой, извините! Это со мной. Он — абитуриент, пришел посмотреть Академию перед поступлением. У него еще нет пропуска, он только знакомится с вузом.'
             : 'Ой, извините! Это со мной. Она — абитуриентка, пришла посмотреть Академию перед поступлением. У нее еще нет пропуска, она только знакомится с вузом.',
@@ -157,13 +157,13 @@ const story = {
     },
     solo_spec_choice: {
         name: 'Самостоятельная прогулка',
-        image: 'corridor.jpg',
+        image: 'katuy_hall.jpeg',
         text: 'Охранник кивнул. Выбери специальность, чтобы посмотреть вопросы и пройти тест после прогулки:',
         choices: specChoices('solo_spec_info')
     },
     solo_spec_info: {
         name: () => `Самостоятельно • ${SPECS[selectedSpec].title}`,
-        image: 'corridor.jpg',
+        image: 'katuy_hall.jpeg',
         text: () => `Направление: <b>${SPECS[selectedSpec].title}</b>.`,
         choices: [
             { text: '🧠 Что это за специальность?', next: 'solo_q_about' },
@@ -172,12 +172,12 @@ const story = {
             { text: '🧪 Пройти в лаборатории', next: 'tour_lab_choice' }
         ]
     },
-    solo_q_about: { name: () => SPECS[selectedSpec].title, image: 'corridor.jpg', text: () => SPECS[selectedSpec].about, choices: [{ text: '◀️ Назад к вопросам', next: 'solo_spec_info' }, { text: '🧪 Пройти в лаборатории', next: 'tour_lab_choice' }] },
-    solo_q_exams: { name: () => SPECS[selectedSpec].title, image: 'corridor.jpg', text: () => SPECS[selectedSpec].exams, choices: [{ text: '◀️ Назад к вопросам', next: 'solo_spec_info' }, { text: '🧪 Пройти в лаборатории', next: 'tour_lab_choice' }] },
-    solo_q_job: { name: () => SPECS[selectedSpec].title, image: 'corridor.jpg', text: () => SPECS[selectedSpec].job, choices: [{ text: '◀️ Назад к вопросам', next: 'solo_spec_info' }, { text: '🧪 Пройти в лаборатории', next: 'tour_lab_choice' }] },
+    solo_q_about: { name: () => SPECS[selectedSpec].title, image: 'katuy_hall.jpeg', text: () => SPECS[selectedSpec].about, choices: [{ text: '◀️ Назад к вопросам', next: 'solo_spec_info' }, { text: '🧪 Пройти в лаборатории', next: 'tour_lab_choice' }] },
+    solo_q_exams: { name: () => SPECS[selectedSpec].title, image: 'katuy_hall.jpeg', text: () => SPECS[selectedSpec].exams, choices: [{ text: '◀️ Назад к вопросам', next: 'solo_spec_info' }, { text: '🧪 Пройти в лаборатории', next: 'tour_lab_choice' }] },
+    solo_q_job: { name: () => SPECS[selectedSpec].title, image: 'katuy_hall.jpeg', text: () => SPECS[selectedSpec].job, choices: [{ text: '◀️ Назад к вопросам', next: 'solo_spec_info' }, { text: '🧪 Пройти в лаборатории', next: 'tour_lab_choice' }] },
     solo_guard_end: {
         name: 'Финал',
-        image: 'corridor.jpg',
+        image: 'katuy_hall.jpeg',
         text: 'Вы отправились за пропуском. Возвращайтесь, когда документы будут с собой.',
         choices: [{ text: '🔄 Начать заново', action: () => location.reload() }]
     },
