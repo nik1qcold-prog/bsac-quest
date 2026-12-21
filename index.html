@@ -7,117 +7,25 @@
   <script src="https://telegram.org/js/telegram-web-app.js"></script>
   <style>
     * { box-sizing: border-box; margin: 0; padding: 0; font-family: -apple-system, BlinkMacSystemFont, "Segoe UI", Roboto, Helvetica, Arial, sans-serif; }
-    body {
-      background: #121212;
-      color: #ffffff;
-      min-height: 100vh;
-      display: flex;
-      justify-content: center;
-      align-items: flex-start;
-      padding: 12px;
-    }
-    .app {
-      width: 100%;
-      max-width: 440px;
-      background: #1e1e24;
-      border-radius: 18px;
-      overflow: hidden;
-      box-shadow: 0 10px 30px rgba(0,0,0,0.5);
-    }
-    .header {
-      background: #2b2b36;
-      padding: 12px 16px;
-      text-align: center;
-      font-size: 13px;
-      font-weight: 600;
-      color: #d4d4dc;
-      border-bottom: 1px solid rgba(255,255,255,0.08);
-    }
-    .scene-view {
-      position: relative;
-      width: 100%;
-      height: 300px;
-      background: #000;
-      overflow: hidden;
-      display: flex;
-      justify-content: center;
-      align-items: flex-end;
-    }
-    .scene-bg {
-      position: absolute;
-      inset: 0;
-      width: 100%;
-      height: 100%;
-      object-fit: cover;
-      z-index: 1;
-    }
-    .scene-bg.blur {
-      filter: blur(2px) brightness(0.8);
-      transform: scale(1.03);
-    }
-    .character {
-      position: relative;
-      z-index: 2;
-      max-height: 92%;
-      max-width: 85%;
-      object-fit: contain;
-      filter: drop-shadow(0 8px 18px rgba(0,0,0,0.65));
-    }
-    .badge {
-      position: absolute;
-      top: 12px;
-      left: 12px;
-      z-index: 3;
-      background: rgba(0,0,0,0.65);
-      color: #fff;
-      padding: 5px 12px;
-      border-radius: 20px;
-      font-size: 12px;
-      font-weight: 600;
-      backdrop-filter: blur(4px);
-    }
-    .content {
-      padding: 16px;
-    }
-    .text {
-      font-size: 14px;
-      line-height: 1.5;
-      color: #e8e8ee;
-      margin-bottom: 16px;
-      white-space: pre-line;
-    }
-    .choices {
-      display: flex;
-      flex-direction: column;
-      gap: 10px;
-    }
-    .btn {
-      width: 100%;
-      padding: 13px 14px;
-      border: none;
-      border-radius: 12px;
-      background: #e5b84b;
-      color: #16161a;
-      font-size: 14px;
-      font-weight: 600;
-      text-align: left;
-      cursor: pointer;
-      transition: transform 0.08s ease, opacity 0.15s ease;
-    }
-    .btn:active {
-      transform: scale(0.98);
-      opacity: 0.9;
-    }
-    .btn.secondary {
-      background: #323240;
-      color: #ffffff;
-    }
+    body { background: #121212; color: #fff; min-height: 100vh; display: flex; justify-content: center; align-items: flex-start; padding: 12px; }
+    .app { width: 100%; max-width: 440px; background: #1e1e24; border-radius: 18px; overflow: hidden; box-shadow: 0 10px 30px rgba(0,0,0,0.5); }
+    .header { background: #2b2b36; padding: 12px 16px; text-align: center; font-size: 13px; font-weight: 600; color: #d4d4dc; border-bottom: 1px solid rgba(255,255,255,0.08); }
+    .scene-view { position: relative; width: 100%; height: 290px; background: #000; overflow: hidden; display: flex; justify-content: center; align-items: flex-end; }
+    .scene-bg { position: absolute; inset: 0; width: 100%; height: 100%; object-fit: cover; z-index: 1; }
+    .scene-bg.blur { filter: blur(2px) brightness(0.8); transform: scale(1.03); }
+    .character { position: relative; z-index: 2; max-height: 92%; max-width: 85%; object-fit: contain; filter: drop-shadow(0 8px 18px rgba(0,0,0,0.65)); }
+    .badge { position: absolute; top: 12px; left: 12px; z-index: 3; background: rgba(0,0,0,0.65); color: #fff; padding: 5px 12px; border-radius: 20px; font-size: 12px; font-weight: 600; backdrop-filter: blur(4px); }
+    .content { padding: 16px; }
+    .text { font-size: 14px; line-height: 1.5; color: #e8e8ee; margin-bottom: 14px; white-space: pre-line; }
+    .choices { display: flex; flex-direction: column; gap: 10px; }
+    .btn { width: 100%; padding: 13px 14px; border: none; border-radius: 12px; background: #e5b84b; color: #16161a; font-size: 14px; font-weight: 600; text-align: left; cursor: pointer; }
+    .btn.secondary { background: #323240; color: #fff; }
   </style>
 </head>
 <body>
   <div class="app">
     <div class="header">УО «Белорусская государственная академия связи» • БГАС</div>
-    <div class="scene-view" id="scene-view">
+    <div class="scene-view">
       <img id="bg-img" class="scene-bg" src="corridor.jpg" alt="Фон">
       <img id="char-img" class="character" src="" alt="" style="display:none;">
       <div class="badge" id="badge" style="display:none;"></div>
@@ -130,55 +38,83 @@
 
   <script>
     const tg = window.Telegram && window.Telegram.WebApp;
-    if (tg) {
-      tg.ready();
-      tg.expand();
-    }
+    if (tg) { tg.ready(); tg.expand(); }
+
+    let score = 0;
+
+    const QUIZ = [
+      {
+        q: "Вопрос 1. На каком этаже находится столовая БГАС?",
+        options: [
+          { text: "На 1 этаже", ok: false },
+          { text: "На 3 этаже (работает до 15:00)", ok: true },
+          { text: "В подвале", ok: false }
+        ]
+      },
+      {
+        q: "Вопрос 2. Что нужно для прохода в академию без вопросов охраны?",
+        options: [
+          { text: "Пропуск или документы", ok: true },
+          { text: "Просто зайти мимо турникета", ok: false }
+        ]
+      },
+      {
+        q: "Вопрос 3. Какая лаборатория есть в БГАС?",
+        options: [
+          { text: "Биометрических технологий", ok: true },
+          { text: "Космических ракет", ok: false }
+        ]
+      }
+    ];
 
     const SCENES = {
       start: {
-        badge: "Вход в БГАС",
-        bg: "corridor.jpg",
-        char: null,
-        blurBg: false,
-        text: "Вы находитесь в холле академии связи. Куда пойдёте?",
-        choices: [
-          { text: "1. Пойти с Екатериной (экскурсия)", next: "katya_intro" },
-          { text: "2. Пойти самостоятельно", next: "guard_solo" }
-        ]
-      },
-      katya_intro: {
-        badge: "Екатерина",
-        bg: "corridor.jpg",
-        char: "katya.jpg",
-        blurBg: true,
-        text: "Привет! Я Катя. Могу показать тебе академию, но сначала нужно пройти мимо охраны.",
-        choices: [
-          { text: "Пошли к охраннику", next: "guard_solo" },
-          { text: "Назад в холл", next: "start" }
-        ]
-      },
-      guard_solo: {
-        badge: "Охранник",
-        bg: "guard.jpg",
-        char: null,
-        blurBg: false,
-        text: "Забыли? Так не пойдёт. Без документов я вас пустить не могу.\n\nОхранник строго смотрит на вас. Что будете делать?",
-        choices: [
-          { text: "1. Хорошо, я схожу за пропуском (Завершить игру)", next: "end_pass" },
-          { text: "2. Подождите, я поступать к вам хочу! Можете пропустить?", next: "locations" }
-        ]
-      },
-      locations: {
         badge: "Холл академии",
         bg: "corridor.jpg",
         char: null,
         blurBg: false,
-        text: "Охранник пропускает вас внутрь. Куда заглянете сначала?",
+        text: "Вы в холле БГАС. Выбирай маршрут:",
         choices: [
-          { text: "1. Лаборатория биометрических технологий", next: "lab_bio" },
-          { text: "2. 3D-лаборатория", next: "lab_3d" },
-          { text: "3. Столовая (3 этаж, до 15:00)", next: "canteen" }
+          { text: "1. Экскурсия с Екатериной", next: "katya_hall" },
+          { text: "2. Самостоятельная прогулка", next: "guard_hall" },
+          { text: "3. Пройти тест", next: "quiz_start" }
+        ]
+      },
+      katya_hall: {
+        badge: "Екатерина",
+        bg: "corridor.jpg",
+        char: "katya.jpg",
+        blurBg: true,
+        text: "Привет! Я Катя. Проведём тебя по БГАС — сначала зайдём в холл к охране или сразу по локациям?",
+        choices: [
+          { text: "Подойти к охраннику в холле", next: "guard_hall" },
+          { text: "Сразу к локациям", next: "walk_menu" }
+        ]
+      },
+      guard_hall: {
+        badge: "Охранник • Холл",
+        bg: "corridor.jpg",
+        char: "guard.jpg",
+        blurBg: true,
+        text: "Забыли? Так не пойдёт. Без документов я вас пустить не могу.\n\nОхранник строго смотрит на вас. Что будете делать?",
+        choices: [
+          { text: "1. Хорошо, я схожу за пропуском (Завершить игру)", next: "end_pass" },
+          { text: "2. Подождите, я поступать к вам хочу! Можете пропустить?", next: "walk_menu" }
+        ]
+      },
+      walk_menu: {
+        badge: "Самостоятельная прогулка",
+        bg: "corridor.jpg",
+        char: null,
+        blurBg: false,
+        text: "Куда пойдём дальше?",
+        choices: [
+          { text: "Лаборатория биометрических технологий", next: "lab_bio" },
+          { text: "3D-лаборатория", next: "lab_3d" },
+          { text: "Столовая (3 этаж, до 15:00)", next: "canteen" },
+          { text: "Аудитория", next: "classroom" },
+          { text: "Пройти тест", next: "quiz_start" },
+          { text: "В начало", next: "start" }
         ]
       },
       lab_bio: {
@@ -186,78 +122,102 @@
         bg: "lab_bio.jpg",
         char: null,
         blurBg: false,
-        text: "Здесь студенты изучают современные системы идентификации и защиты данных.",
-        choices: [
-          { text: "Вернуться к выбору локаций", next: "locations" }
-        ]
+        text: "Лаборатория биометрических технологий.",
+        choices: [{ text: "Назад к прогулке", next: "walk_menu" }]
       },
       lab_3d: {
         badge: "3D-лаборатория",
         bg: "lab_3d.jpg",
         char: null,
         blurBg: false,
-        text: "Тут моделируют и печатают прототипы устройств.",
-        choices: [
-          { text: "Вернуться к выбору локаций", next: "locations" }
-        ]
+        text: "3D-лаборатория.",
+        choices: [{ text: "Назад к прогулке", next: "walk_menu" }]
       },
       canteen: {
         badge: "Столовая",
         bg: "canteen.jpg",
         char: null,
         blurBg: false,
-        text: "Столовая находится на третьем этаже и работает до 15:00. Отличное место перекусить между парами!",
-        choices: [
-          { text: "Вернуться к выбору локаций", next: "locations" }
-        ]
+        text: "Столовая на 3 этаже, работает до 15:00.",
+        choices: [{ text: "Назад к прогулке", next: "walk_menu" }]
+      },
+      classroom: {
+        badge: "Аудитория",
+        bg: "class_room.jpg",
+        char: null,
+        blurBg: false,
+        text: "Учебная аудитория БГАС.",
+        choices: [{ text: "Назад к прогулке", next: "walk_menu" }]
       },
       end_pass: {
         badge: "Финал",
         bg: "corridor.jpg",
         char: null,
         blurBg: false,
-        text: "Вы отправились за пропуском. Возвращайтесь, когда документы будут с собой!",
-        choices: [
-          { text: "Начать заново", next: "start" }
-        ]
+        text: "Вы ушли за пропуском. Возвращайтесь, когда будете готовы.",
+        choices: [{ text: "Начать заново", next: "start" }]
       }
     };
 
     function renderScene(id) {
       const s = SCENES[id];
       if (!s) return;
+      document.getElementById("bg-img").src = s.bg;
+      document.getElementById("bg-img").className = s.blurBg ? "scene-bg blur" : "scene-bg";
 
-      const bgImg = document.getElementById("bg-img");
       const charImg = document.getElementById("char-img");
+      if (s.char) { charImg.src = s.char; charImg.style.display = "block"; }
+      else { charImg.style.display = "none"; }
+
       const badge = document.getElementById("badge");
-      const text = document.getElementById("text");
+      badge.textContent = s.badge || "";
+      badge.style.display = s.badge ? "block" : "none";
+
+      document.getElementById("text").textContent = s.text;
       const choices = document.getElementById("choices");
-
-      bgImg.src = s.bg;
-      bgImg.className = s.blurBg ? "scene-bg blur" : "scene-bg";
-
-      if (s.char) {
-        charImg.src = s.char;
-        charImg.style.display = "block";
-      } else {
-        charImg.style.display = "none";
-      }
-
-      if (s.badge) {
-        badge.textContent = s.badge;
-        badge.style.display = "block";
-      } else {
-        badge.style.display = "none";
-      }
-
-      text.textContent = s.text;
       choices.innerHTML = "";
-
       s.choices.forEach((c) => {
         const btn = document.createElement("button");
-        btn.className = c.secondary ? "btn secondary" : "btn";
+        btn.className = "btn";
         btn.textContent = c.text;
-        btn.onclick = () => renderScene(c.next);
+        btn.onclick = () => (c.next === "quiz_start" ? startQuiz() : renderScene(c.next));
+        choices.appendChild(btn);
+      });
+    }
+
+    function startQuiz() { score = 0; renderQuestion(0); }
+
+    function renderQuestion(idx) {
+      if (idx >= QUIZ.length) {
+        document.getElementById("badge").textContent = "Результат теста";
+        document.getElementById("char-img").style.display = "none";
+        document.getElementById("bg-img").src = "corridor.jpg";
+        document.getElementById("text").textContent = `Тест завершён! Правильных ответов: ${score} из ${QUIZ.length}.`;
+        const choices = document.getElementById("choices");
+        choices.innerHTML = "";
+        const retry = document.createElement("button");
+        retry.className = "btn";
+        retry.textContent = "Пройти тест заново";
+        retry.onclick = startQuiz;
+        const home = document.createElement("button");
+        home.className = "btn secondary";
+        home.textContent = "В холл";
+        home.onclick = () => renderScene("start");
+        choices.append(retry, home);
+        return;
+      }
+      const item = QUIZ[idx];
+      document.getElementById("badge").textContent = `Тест ${idx + 1}/${QUIZ.length}`;
+      document.getElementById("char-img").style.display = "none";
+      document.getElementById("bg-img").src = "class_room.jpg";
+      document.getElementById("text").textContent = item.q;
+      const choices = document.getElementById("choices");
+      choices.innerHTML = "";
+      item.options.forEach((opt) => {
+        const btn = document.createElement("button");
+        btn.className = "btn";
+        btn.textContent = opt.text;
+        btn.onclick = () => { if (opt.ok) score += 1; renderQuestion(idx + 1); };
         choices.appendChild(btn);
       });
     }
