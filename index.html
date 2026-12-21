@@ -61,4 +61,44 @@ const story = {
     quiz_3_wrong: { name: "Результат", image: "class_room.jpg", text: "❌ Неправильно.", choices: [{ text: "📊 Посмотреть итоги теста", next: "quiz_finish" }] },
     quiz_finish: { name: "Катя", image: "katya.jpg", text: "", choices: [{ text: "🔄 Начать заново", next: "reload_page" }], onEnter: () => { document.getElementById('dialogue-text').innerHTML = "✨ Вот и подошел к концу наш ознакомительный день в БГАС!<br><br>📊 <b>Результаты теста:</b> правильных ответов: <b>" + correctCount + " из 3</b>.<br><br>Надеюсь, тебе понравилось у нас. Ждем тебя в числе студентов!"; correctCount = 0; } },
 
-    meet_no_start: { name: "Самостоятельная прогулка", image: "academy.jpg", text: "Ну хорошо-хорошо, гордая самостоятельность — это тоже неплохо. Если передумаешь, заглядывай
+    meet_no_start: { name: "Самостоятельная прогулка", image: "academy.jpg", text: "Ну хорошо-хорошо, гордая самостоятельность — это тоже неплохо. Если передумаешь, заглядывай на экскурсию!", choices: [{ text: "🛡️ Подойти к охране в холле", next: "solo_guard_check" }, { text: "◀️ Вернуться к Кате", next: "start" }] },
+    solo_guard_check: { name: "Охранник", image: "guard.jpg", text: "<b>Стойте! Куда направляетесь? Предъявите пропуск!</b>", choices: [{ text: "1. Я схожу за пропуском (Завершить)", next: "solo_guard_end" }, { text: "2. Я абитуриент, хочу посмотреть лаборатории", next: "solo_guard_pass" }] },
+    solo_guard_pass: { name: "Охранник", image: "guard.jpg", text: "Ладно, на свой страх и риск. Иди прямо в лаборатории и не задерживайся.", choices: [{ text: "🧪 Пройти в лаборатории", next: "tour_lab_choice" }] },
+    solo_guard_end: { name: "Финал", image: "corridor.jpg", text: "Вы отправились за пропуском. Возвращайтесь, когда документы будут с собой.", choices: [{ text: "🔄 Начать заново", next: "reload_page" }] }
+};
+
+function showScene(id) {
+    if (id === 'reload_page') {
+        location.reload();
+        return;
+    }
+    const scene = story[id];
+    if (!scene) return;
+    if (scene.onEnter) scene.onEnter();
+
+    document.getElementById('char-name').textContent = scene.name;
+    document.getElementById('visual-area').style.backgroundImage = `url('${scene.image}')`;
+    if (!scene.onEnter || id !== 'quiz_finish') {
+        document.getElementById('dialogue-text').innerHTML = scene.text;
+    }
+
+    const choicesEl = document.getElementById('choices-container');
+    choicesEl.innerHTML = '';
+    (scene.choices || []).forEach((choice) => {
+        const btn = document.createElement('button');
+        btn.className = 'choice-btn';
+        btn.type = 'button';
+        btn.textContent = choice.text;
+        btn.onclick = () => showScene(choice.next);
+        choicesEl.appendChild(btn);
+    });
+}
+
+function startQuest(gender) {
+    playerGender = gender;
+    correctCount = 0;
+    showScene('start');
+}
+</script>
+</body>
+</html>
