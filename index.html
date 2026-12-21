@@ -26,7 +26,7 @@
   <div class="app">
     <div class="header">УО «Белорусская государственная академия связи» • БГАС</div>
     <div class="scene-view">
-      <img id="bg-img" class="scene-bg" src="corridor.jpg" alt="Фон">
+      <img id="bg-img" class="scene-bg" src="academy.jpg" alt="Фон">
       <img id="char-img" class="character" src="" alt="" style="display:none;">
       <div class="badge" id="badge" style="display:none;"></div>
     </div>
@@ -40,11 +40,8 @@
     const tg = window.Telegram && window.Telegram.WebApp;
     if (tg) { tg.ready(); tg.expand(); }
 
-    // "solo" — самостоятельная прогулка, "katya" — экскурсия с Екатериной
     let mode = "solo";
     let score = 0;
-
-    // Единый последовательный маршрут для обоих режимов
     const ROUTE = ["lab_bio", "lab_3d", "canteen", "classroom"];
 
     const QUIZ = [
@@ -74,11 +71,11 @@
 
     const SCENES = {
       start: {
-        badge: "Холл академии",
-        bg: "corridor.jpg",
+        badge: "БГАС",
+        bg: "academy.jpg",
         char: null,
         blurBg: false,
-        text: "Вы в холле БГАС. Выбирай маршрут:",
+        text: "Добро пожаловать в БГАС! Выбирай маршрут:",
         choices: [
           { text: "1. Экскурсия с Екатериной", mode: "katya", next: "katya_hall" },
           { text: "2. Самостоятельная прогулка", mode: "solo", next: "guard_hall" },
@@ -218,8 +215,8 @@
         retry.onclick = startQuiz;
         const home = document.createElement("button");
         home.className = "btn secondary";
-        home.textContent = "В холл";
-        home.onclick = () => renderScene("start");
+        home.textContent = "В начало";
+        home.onclick = () => { mode = "solo"; renderScene("start"); };
         choices.append(retry, home);
         return;
       }
