@@ -56,4 +56,242 @@ const SPECS = {
         exams: 'Для поступления нужно сдавать три предмета: русский/белорусский язык, математику и физику.',
         job: 'Ты сможешь работать разработчиком, тестировщиком или специалистом по кибербезопасности в компаниях связи (например, А1, МТС, «Белтелеком»).',
         quiz: [
-            { q: '🗄️ <b>Что такое база данных (БД)?</b>', options: ['А)
+            { q: '🗄️ <b>Что такое база данных (БД)?</b>', options: ['А) Папка на рабочем столе с личными фотографиями', 'Б) Организованная структура для хранения, поиска и обработки больших объемов информации', 'В) Операционная система компьютера', 'Г) Защищенный пароль от Wi-Fi'], correct: 1 },
+            { q: '⚙️ <b>Что такое алгоритм в программировании?</b>', options: ['А) Язык программирования для создания сайтов', 'Б) Четкая последовательность шагов для решения конкретной задачи', 'В) Программа для защиты компьютера от вирусов', 'Г) Устройство для передачи данных по сети'], correct: 1 },
+            { q: '🧪 <b>Чем занимается тестировщик программного обеспечения?</b>', options: ['А) Продает готовые программы клиентам', 'Б) Настраивает роутеры и прокладывает интернет-кабели', 'В) Проверяет программу на наличие ошибок и соответствие требованиям до ее выхода', 'Г) Рисует логотипы и баннеры для рекламы'], correct: 2 }
+        ]
+    },
+    infocom: {
+        title: 'Системы и сети инфокоммуникаций',
+        about: 'Она готовит инженеров по проектированию, настройке и обслуживанию мобильной, интернет- и телекоммуникационной инфраструктуры.',
+        exams: 'Для поступления нужно сдавать три предмета: русский/белорусский язык, математику и физику.',
+        job: 'Ты сможешь работать в крупнейших операторах связи и провайдерах («Белтелеком», А1, МТС, life:)), в Белтелерадиокомпании, а также сетевым инженером и системным администратором.',
+        quiz: [
+            { q: '📡 <b>1. Что обозначает буква «G» в названиях стандартов мобильной связи (3G, 4G, 5G)?</b>', options: ['А) Gigabyte (гигабайт)', 'Б) Global (глобальный)', 'В) Generation (поколение)', 'Г) Google (компания-разработчик)'], correct: 2 },
+            { q: '🔌 <b>2. Какое устройство в локальной сети соединяет несколько компьютеров напрямую друг с другом на канальном уровне (обычно по кабелю)?</b>', options: ['А) Коммутатор (свитч)', 'Б) Модем', 'В) Источник бесперебойного питания (ИБП)', 'Г) Процессор'], correct: 0 },
+            { q: '📶 <b>3. Что измеряется в герцах (Гц, МГц, ГГц) в беспроводной связи и Wi-Fi?</b>', options: ['А) Длина интернет-кабеля', 'Б) Частота радиосигнала (количество колебаний в секунду)', 'В) Стоимость тарифа у мобильного оператора', 'Г) Количество подключенных смартфонов'], correct: 1 }
+        ]
+    },
+    automation: {
+        title: 'Автоматизация технологических процессов и производств',
+        about: 'Это инженерная специальность, которая учит делать так, чтобы станки, линии связи, датчики и целые производства работали сами по заданным алгоритмам, а не вручную.',
+        exams: 'Для поступления нужно сдавать три предмета: русский/белорусский язык, математику и физику.',
+        job: 'Ты сможешь работать в компаниях связи («Белтелеком», А1, МТС), на заводах (МАЗ, МТЗ, «Интеграл»), в энергетике («Минскэнерго») или в промышленном IT.',
+        quiz: [
+            { q: '🏭 <b>Какой главный плюс дает внедрение автоматизации на современном заводе или узле связи?</b>', options: ['А) Оборудование полностью перестает нуждаться в ремонте', 'Б) Повышается точность, скорость работы и исключаются ошибки из-за человеческой усталости', 'В) Завод перестает потреблять электроэнергию', 'Г) Исчезает необходимость в инженерах'], correct: 1 },
+            { q: '⚡ <b>В электрической цепи для автоматики нужно уменьшить силу тока, чтобы не сгорел чувствительный светодиод или датчик. Какой базовый радиоэлемент из школьного курса физики для этого используют?</b>', options: ['А) Резистор', 'Б) Батарейку', 'В) Выключатель', 'Г) Предохранитель'], correct: 0 },
+            { q: '❄️ <b>В серверной комнате базовой станции связи сломался кондиционер, и температура начала расти. Что должна сделать правильно настроенная система автоматизации в первую очередь?</b>', options: ['А) Выключить свет во всем здании', 'Б) Включить резервное охлаждение и отправить аварийное оповещение дежурному инженеру', 'В) Отформатировать жесткие диски на серверах', 'Г) Просто записать это в архив и ничего не предпринимать'], correct: 1 }
+        ]
+    }
+};
+
+function specChoices(targetNext) {
+    return [
+        { text: '📈 Цифровой маркетинг', action: () => { selectedSpec = 'marketing'; showScene(targetNext); } },
+        { text: '💻 Прикладная информатика', action: () => { selectedSpec = 'applied_it'; showScene(targetNext); } },
+        { text: '📡 Системы и сети инфокоммуникаций', action: () => { selectedSpec = 'infocom'; showScene(targetNext); } },
+        { text: '🤖 Автоматизация технологических процессов и производств', action: () => { selectedSpec = 'automation'; showScene(targetNext); } }
+    ];
+}
+
+const story = {
+    start: {
+        name: 'Катя (Студентка 2 курса)',
+        image: 'katuy_hall.jpeg',
+        text: '✨ Привет! Ты, наверное, тоже на поступление? Я — Катя, студентка 2 курса. Давай я покажу тебе академию? Ты, наверное, ещё не ориентируешься тут.',
+        choices: [
+            { text: '💬 С удовольствием! Мне как раз нужна помощь.', action: () => { mode = 'katya'; showScene('spec_choice'); } },
+            { text: '🚶 Спасибо, я пока самостоятельно разберусь.', action: () => { mode = 'solo'; showScene('solo_guard_check'); } }
+        ]
+    },
+    spec_choice: {
+        name: 'Катя (Студентка 2 курса)',
+        image: 'katuy_hall.jpeg',
+        text: 'Отлично! Сразу определимся. На какую специальность ты планируешь поступить?',
+        choices: specChoices('meet_yes')
+    },
+    meet_yes: {
+        name: () => `Катя • ${SPECS[selectedSpec].title}`,
+        image: 'katuy_hall.jpeg',
+        text: () => `Здорово! Выбрали направление «${SPECS[selectedSpec].title}». Можешь задать мне пару вопросов, а потом пойдём через охрану!`,
+        choices: [
+            { text: () => `🧠 Что вообще такое «${SPECS[selectedSpec].title}»?`, next: 'q_about' },
+            { text: '🎯 Какие предметы нужно сдавать для поступления?', next: 'q_exams' },
+            { text: '💼 Кем я буду работать после академии?', next: 'q_job' },
+            { text: '🛡️ Пойти к охране в холле', next: 'guard_check' }
+        ]
+    },
+    q_about: { name: () => SPECS[selectedSpec].title, image: 'katuy_hall.jpeg', text: () => SPECS[selectedSpec].about, choices: [{ text: '◀️ Вернуться к вопросам', next: 'meet_yes' }, { text: '🛡️ Пойти к охране в холле', next: 'guard_check' }] },
+    q_exams: { name: () => SPECS[selectedSpec].title, image: 'katuy_hall.jpeg', text: () => SPECS[selectedSpec].exams, choices: [{ text: '◀️ Вернуться к вопросам', next: 'meet_yes' }, { text: '🛡️ Пойти к охране в холле', next: 'guard_check' }] },
+    q_job: { name: () => SPECS[selectedSpec].title, image: 'katuy_hall.jpeg', text: () => SPECS[selectedSpec].job, choices: [{ text: '◀️ Вернуться к вопросам', next: 'meet_yes' }, { text: '🛡️ Пойти к охране в холле', next: 'guard_check' }] },
+
+    guard_check: {
+        name: 'Охранник',
+        image: 'guard.jpg',
+        text: '<b>Стойте! Вы кто такие? Кто идет? Предъявите пропуск!</b>',
+        choices: [{ text: 'Послушать, что ответит Катя', next: 'guard_katya_reply' }]
+    },
+    guard_katya_reply: {
+        name: 'Катя',
+        image: 'corridor.jpg',
+        text: () => playerGender === 'male'
+            ? 'Ой, извините! Это со мной. Он — абитуриент, пришел посмотреть Академию перед поступлением. У него еще нет пропуска, он только знакомится с вузом.'
+            : 'Ой, извините! Это со мной. Она — абитуриентка, пришла посмотреть Академию перед поступлением. У нее еще нет пропуска, она только знакомится с вузом.',
+        choices: [{ text: 'Послушать охранника', next: 'guard_pass' }]
+    },
+    guard_pass: {
+        name: 'Охранник',
+        image: 'guard.jpg',
+        text: 'А, на экскурсию! Ну проходите, только не задерживайтесь.',
+        choices: [{ text: '👉 Пройти в академию', next: 'tour_lab_choice' }]
+    },
+
+    solo_guard_check: {
+        name: 'Охранник • Холл',
+        image: 'guard.jpg',
+        text: '<b>Стойте! Куда направляетесь? Предъявите пропуск!</b>',
+        choices: [
+            { text: '1. Я схожу за пропуском (Завершить)', next: 'solo_guard_end' },
+            { text: '2. Я абитуриент, хочу выбрать специальность', next: 'solo_spec_choice' }
+        ]
+    },
+    solo_spec_choice: {
+        name: 'Самостоятельная прогулка',
+        image: 'corridor.jpg',
+        text: 'Охранник кивнул. Выбери специальность, чтобы посмотреть вопросы и пройти тест после прогулки:',
+        choices: specChoices('solo_spec_info')
+    },
+    solo_spec_info: {
+        name: () => `Самостоятельно • ${SPECS[selectedSpec].title}`,
+        image: 'corridor.jpg',
+        text: () => `Направление: <b>${SPECS[selectedSpec].title}</b>.`,
+        choices: [
+            { text: '🧠 Что это за специальность?', next: 'solo_q_about' },
+            { text: '🎯 Какие предметы сдавать?', next: 'solo_q_exams' },
+            { text: '💼 Кем буду работать?', next: 'solo_q_job' },
+            { text: '🧪 Пройти в лаборатории', next: 'tour_lab_choice' }
+        ]
+    },
+    solo_q_about: { name: () => SPECS[selectedSpec].title, image: 'corridor.jpg', text: () => SPECS[selectedSpec].about, choices: [{ text: '◀️ Назад к вопросам', next: 'solo_spec_info' }, { text: '🧪 Пройти в лаборатории', next: 'tour_lab_choice' }] },
+    solo_q_exams: { name: () => SPECS[selectedSpec].title, image: 'corridor.jpg', text: () => SPECS[selectedSpec].exams, choices: [{ text: '◀️ Назад к вопросам', next: 'solo_spec_info' }, { text: '🧪 Пройти в лаборатории', next: 'tour_lab_choice' }] },
+    solo_q_job: { name: () => SPECS[selectedSpec].title, image: 'corridor.jpg', text: () => SPECS[selectedSpec].job, choices: [{ text: '◀️ Назад к вопросам', next: 'solo_spec_info' }, { text: '🧪 Пройти в лаборатории', next: 'tour_lab_choice' }] },
+    solo_guard_end: {
+        name: 'Финал',
+        image: 'corridor.jpg',
+        text: 'Вы отправились за пропуском. Возвращайтесь, когда документы будут с собой.',
+        choices: [{ text: '🔄 Начать заново', action: () => location.reload() }]
+    },
+
+    tour_lab_choice: { name: () => mode === 'katya' ? 'Катя' : 'Самостоятельная прогулка', image: 'corridor.jpg', text: 'Куда пойдем сначала?', choices: [{ text: '🧪 Лаборатория SMART-технологий и 3D моделирования', next: 'tour_lab1' }, { text: '🔐 Лаборатория биометрической идентификации', next: 'tour_lab2' }] },
+    tour_lab1: { name: () => mode === 'katya' ? 'Катя' : 'Самостоятельная прогулка', image: 'lab_bio.jpg', text: 'Смотри, это многофункциональная лаборатория SMART-технологий и 3D моделирования. Здесь всё современно: 3D-принтеры, датчики, микроконтроллеры и система «Умный дом»!', choices: [{ text: '👉 Посмотреть вторую лабораторию', next: 'tour_lab2' }] },
+    tour_lab2: { name: () => mode === 'katya' ? 'Катя' : 'Самостоятельная прогулка', image: 'lab_3d.jpg', text: 'А это — учебная лаборатория биометрической идентификации и видеоаналитики. На стенах умные камеры, которые распознают лица и анализируют толпу!', choices: [{ text: '🍲 Заглянуть в студенческую столовую', next: 'canteen' }] },
+    canteen: { name: () => mode === 'katya' ? 'Катя' : 'Самостоятельная прогулка', image: 'canteen.jpg', text: 'После экскурсии нужно подкрепиться! Это наша столовая. Здесь всегда свежая выпечка и обеды. Цены студенческие, порции большие. Что будешь?', choices: [{ text: '🥐 Взять свежую булочку и чай', next: 'corridor_to_class' }, { text: '🍲 Взять полноценный обед', next: 'corridor_to_class' }, { text: '🚶 Просто осмотреться и пойти дальше', next: 'corridor_to_class' }] },
+    corridor_to_class: { name: () => mode === 'katya' ? 'Катя' : 'Самостоятельная прогулка', image: 'corridor.jpg', text: 'Ой, как быстро пролетело время! Уже начинается пара. Пойдем скорее к аудитории 432.', choices: [{ text: '🚪 Подойти к двери аудитории', next: 'class_door_scene' }] },
+    class_door_scene: { name: () => mode === 'katya' ? 'Катя' : 'Самостоятельная прогулка', image: 'class_door.jpg', text: 'Вот наша аудитория. Заходи, посмотрим, как проходят занятия!', choices: [{ text: '🚪 Зайти в аудиторию', next: 'class_room_intro' }] },
+    class_room_intro: { name: 'Преподаватель / Система', image: 'class_room.jpg', text: () => `Вы зашли в учебную аудиторию. Идет пара. Преподаватель вывел на экран практическое задание по направлению «${SPECS[selectedSpec].title}».`, choices: [{ text: '📝 Начать тест (Задание 1)', action: startQuiz }] }
+};
+
+function resolveVal(val) { return typeof val === 'function' ? val() : val; }
+
+function showScene(id) {
+    const scene = story[id];
+    if (!scene) return;
+    document.getElementById('char-name').textContent = resolveVal(scene.name);
+    document.getElementById('visual-area').style.backgroundImage = `url('${scene.image}')`;
+    document.getElementById('dialogue-text').innerHTML = resolveVal(scene.text);
+    const choicesEl = document.getElementById('choices-container');
+    choicesEl.innerHTML = '';
+    (scene.choices || []).forEach((choice) => {
+        const btn = document.createElement('button');
+        btn.className = 'choice-btn';
+        btn.type = 'button';
+        btn.textContent = resolveVal(choice.text);
+        btn.onclick = () => {
+            if (choice.action) choice.action();
+            else if (choice.next) showScene(choice.next);
+        };
+        choicesEl.appendChild(btn);
+    });
+}
+
+function startQuest(gender) {
+    playerGender = gender;
+    mode = 'katya';
+    selectedSpec = 'marketing';
+    quizIndex = 0;
+    correctCount = 0;
+    showScene('start');
+}
+
+function startQuiz() {
+    quizIndex = 0;
+    correctCount = 0;
+    renderQuizQuestion();
+}
+
+function renderQuizQuestion() {
+    const spec = SPECS[selectedSpec];
+    const items = spec.quiz;
+    if (quizIndex >= items.length) {
+        const prefix = mode === 'katya' ? 'Катя' : 'Итог';
+        document.getElementById('char-name').textContent = `${prefix} • ${spec.title}`;
+        document.getElementById('visual-area').style.backgroundImage = "url('katuy_hall.jpeg')";
+        document.getElementById('dialogue-text').innerHTML =
+            `✨ Вот и подошел к концу наш ознакомительный день в БГАС!<br><br>` +
+            `📚 Специальность: <b>${spec.title}</b><br>` +
+            `📊 <b>Результаты теста:</b> правильных ответов: <b>${correctCount} из ${items.length}</b>.<br><br>` +
+            `Надеюсь, тебе понравилось у нас. Ждем тебя в числе студентов!`;
+        const choicesEl = document.getElementById('choices-container');
+        choicesEl.innerHTML = '';
+        const retryBtn = document.createElement('button');
+        retryBtn.className = 'choice-btn';
+        retryBtn.type = 'button';
+        retryBtn.textContent = '📝 Пройти этот тест заново';
+        retryBtn.onclick = startQuiz;
+        const restartBtn = document.createElement('button');
+        restartBtn.className = 'choice-btn';
+        restartBtn.type = 'button';
+        restartBtn.textContent = '🔄 Начать заново';
+        restartBtn.onclick = () => location.reload();
+        choicesEl.append(retryBtn, restartBtn);
+        return;
+    }
+    const item = items[quizIndex];
+    document.getElementById('char-name').textContent = `Тест (${spec.title}) • ${quizIndex + 1}/${items.length}`;
+    document.getElementById('visual-area').style.backgroundImage = "url('class_room.jpg')";
+    document.getElementById('dialogue-text').innerHTML = item.q;
+    const choicesEl = document.getElementById('choices-container');
+    choicesEl.innerHTML = '';
+    item.options.forEach((optText, idx) => {
+        const btn = document.createElement('button');
+        btn.className = 'choice-btn';
+        btn.type = 'button';
+        btn.textContent = optText;
+        btn.onclick = () => {
+            const isCorrect = idx === item.correct;
+            if (isCorrect) correctCount++;
+            showQuizFeedback(isCorrect, optText, item.options[item.correct]);
+        };
+        choicesEl.appendChild(btn);
+    });
+}
+
+function showQuizFeedback(isCorrect, chosen, rightAnswer) {
+    const spec = SPECS[selectedSpec];
+    document.getElementById('char-name').textContent = 'Результат';
+    document.getElementById('visual-area').style.backgroundImage = "url('class_room.jpg')";
+    document.getElementById('dialogue-text').innerHTML = isCorrect
+        ? `✅ Верно! (${chosen})`
+        : `❌ Неправильно. Правильный ответ: <b>${rightAnswer}</b>.`;
+    const choicesEl = document.getElementById('choices-container');
+    choicesEl.innerHTML = '';
+    const nextBtn = document.createElement('button');
+    nextBtn.className = 'choice-btn';
+    nextBtn.type = 'button';
+    nextBtn.textContent = quizIndex + 1 < spec.quiz.length ? 'Следующий вопрос ➡️' : '📊 Посмотреть итоги теста';
+    nextBtn.onclick = () => { quizIndex++; renderQuizQuestion(); };
+    choicesEl.appendChild(nextBtn);
+}
+</script>
+</body>
+</html>
