@@ -41,32 +41,60 @@
     if (tg) { tg.ready(); tg.expand(); }
 
     let mode = "solo";
-    let score = 0;
+    let points = { marketing: 0, telecom: 0, cyber: 0, it: 0 };
 
     const QUIZ = [
       {
-        q: "Вопрос 1. На каком этаже находится столовая БГАС?",
+        q: "Вопрос 1. Какое направление тебе ближе всего?",
         options: [
-          { text: "На 1 этаже", ok: false },
-          { text: "На 3 этаже (работает до 15:00)", ok: true },
-          { text: "В подвале", ok: false }
+          { text: "Маркетинг, продвижение, реклама и коммуникации", spec: "marketing" },
+          { text: "Связь, сети, телеком и инфраструктура", spec: "telecom" },
+          { text: "Защита данных, кибербезопасность и биометрия", spec: "cyber" },
+          { text: "Разработка, ПО, интерфейсы и 3D", spec: "it" }
         ]
       },
       {
-        q: "Вопрос 2. Что нужно для прохода в академию без вопросов охраны?",
+        q: "Вопрос 2. Какие предметы даются легче или интереснее?",
         options: [
-          { text: "Пропуск или документы", ok: true },
-          { text: "Просто зайти мимо турникета", ok: false }
+          { text: "Обществоведение, иностранный язык, математика", spec: "marketing" },
+          { text: "Физика, математика, иностранный язык", spec: "telecom" },
+          { text: "Математика, информатика, физика", spec: "cyber" },
+          { text: "Математика, информатика, английский", spec: "it" }
         ]
       },
       {
-        q: "Вопрос 3. Какая лаборатория есть в БГАС?",
+        q: "Вопрос 3. Кем видишь себя после выпуска?",
         options: [
-          { text: "Биометрических технологий", ok: true },
-          { text: "Космических ракет", ok: false }
+          { text: "Маркетологом, бренд-менеджером, специалистом по продвижению", spec: "marketing" },
+          { text: "Инженером связи, сетевым архитектором", spec: "telecom" },
+          { text: "Специалистом по ИБ, аналитиком защиты данных", spec: "cyber" },
+          { text: "Разработчиком, продуктовым/UI-инженером", spec: "it" }
         ]
       }
     ];
+
+    const SPECS = {
+      marketing: {
+        title: "Маркетинг / Цифровые коммуникации",
+        subjects: "Ориентир: язык, математика, иностранный язык (уточняй актуальный перечень в приёмной комиссии БГАС).",
+        jobs: "Маркетолог, интернет-маркетолог, менеджер проектов, специалист по продвижению в компаниях связи и IT."
+      },
+      telecom: {
+        title: "Инфокоммуникационные технологии / Сети связи",
+        subjects: "Ориентир: язык, физика/математика (уточняй по правилам приёма БГАС).",
+        jobs: "Инженер связи, сетевой инженер, эксплуатация телеком-оборудования и дата-центров."
+      },
+      cyber: {
+        title: "Информационная безопасность",
+        subjects: "Ориентир: язык, математика, физика/информатика.",
+        jobs: "SOC-аналитик, специалист по защите информации, аудит безопасности."
+      },
+      it: {
+        title: "Программная инженерия / Разработка",
+        subjects: "Ориентир: язык, математика, информатика.",
+        jobs: "Backend/Frontend-разработчик, инженер сервисов, автоматизация."
+      }
+    };
 
     const SCENES = {
       start: {
@@ -85,7 +113,7 @@
         bg: "corridor.jpg",
         char: "katya.jpg",
         blurBg: true,
-        text: "Привет! Я Катя. Сначала пройдём в холл к охраннику, потом посмотрим лаборатории и столовую, а в конце — тест.",
+        text: "Привет! Я Катя. Сначала пройдём в холл к охраннику, потом посмотрим лаборатории и столовую, а в конце — тест на специальность.",
         choices: [
           { text: "Идти к охраннику в холле", next: "guard_hall" }
         ]
@@ -126,7 +154,7 @@
         bg: "canteen.jpg",
         char: null,
         blurBg: false,
-        text: "Столовая на 3 этаже, работает до 15:00. Переходим к тесту!",
+        text: "Столовая на 3 этаже, работает до 15:00. Переходим к тесту на специальность!",
         choices: [
           { text: "Пройти тест →", next: "quiz_start" }
         ]
@@ -181,17 +209,23 @@
     }
 
     function startQuiz() {
-      score = 0;
+      points = { marketing: 0, telecom: 0, cyber: 0, it: 0 };
       renderQuestion(0);
     }
 
     function renderQuestion(idx) {
       if (idx >= QUIZ.length) {
-        document.getElementById("badge").textContent = (mode === "katya" ? "С Катей • " : "") + "Результат теста";
+        const topKey = Object.entries(points).sort((a, b) => b[1] - a[1])[0][0];
+        const spec = SPECS[topKey];
+
+        document.getElementById("badge").textContent = (mode === "katya" ? "С Катей • " : "") + "Твоя специальность";
         document.getElementById("char-img").style.display = "none";
         document.getElementById("bg-img").src = "corridor.jpg";
         document.getElementById("bg-img").className = "scene-bg blur";
-        document.getElementById("text").textContent = `Тест завершён! Правильных ответов: ${score} из ${QUIZ.length}.`;
+        document.getElementById("text").textContent =
+          `Тебе подходит: ${spec.title}\n\n` +
+          `Предметы (ориентир): ${spec.subjects}\n\n` +
+          `Где сможешь работать: ${spec.jobs}`;
 
         const choices = document.getElementById("choices");
         choices.innerHTML = "";
@@ -225,7 +259,7 @@
         btn.className = "btn";
         btn.textContent = opt.text;
         btn.onclick = () => {
-          if (opt.ok) score += 1;
+          points[opt.spec] += 1;
           renderQuestion(idx + 1);
         };
         choices.appendChild(btn);
